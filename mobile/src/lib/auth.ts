@@ -11,12 +11,29 @@ import { AUTH_URL } from "@/src/lib/server-url";
  */
 export const authClient = createAuthClient({
   baseURL: AUTH_URL,
+  // Ignore app focus events when revalidating the session (Better Auth
+  // refetches on every foreground by default). Opening the native
+  // camera/gallery picker backgrounds the app, and on return the forced
+  // `/get-session` revalidation flipped the session atom mid-analysis and
+  // ejected the user to sign-in while the analyze requests themselves kept
+  // succeeding server-side. Session validity is still enforced where it
+  // matters: cold start, sign-in/sign-out, and every API call (screens
+  // re-read the token per request and sign out on a real 401).
+  sessionOptions: { refetchOnWindowFocus: false },
   plugins: [
     // `scheme` must match the `scheme` in app.config.ts ("nutrisnap").
     expoClient({
       scheme: "nutrisnap",
       storagePrefix: "nutrisnap",
       storage: SecureStore,
+      // Without this the plugin caches the last `get-session` payload in
+      // SecureStore and hydrates it on cold start (before the server
+      // validates), so a session wiped server-side (DB reset) still shows
+      // the app as signed in until some screen's API call 401s and
+      // `signOut()` clears the cache. Disabling the cache forces every
+      // cold start to validate the persisted cookie against the server —
+      // a dead session then redirects to sign-in immediately.
+      disableCache: true,
     }),
   ],
 });
@@ -29,7 +46,9 @@ export const authClient = createAuthClient({
  */
 export async function getSessionToken(): Promise<string | null> {
   const cookieHeader = await authClient.getCookie();
-  const match = cookieHeader.match(/(?:^|;\s*)better-auth\.session_token=([^;]+)/);
+  const match =
+    cookieHeader.match(/(?:^|;\s*)__Secure-better-auth\.session_token=([^;]+)/) ??
+    cookieHeader.match(/(?:^|;\s*)better-auth\.session_token=([^;]+)/);
   const value = match?.[1];
   if (!value) {
     return null;

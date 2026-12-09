@@ -152,7 +152,10 @@ export async function getUserMealStats(userId: string): Promise<UserMealStats> {
 }
 
 export async function markAnalysisStatus(id: string, status: MealAnalysisStatus): Promise<void> {
-  await prisma.mealAnalysis.update({ where: { id }, data: { status } });
+  await prisma.mealAnalysis.update({
+    where: { id, status: { in: ["QUEUED", "PROCESSING"] } },
+    data: { status },
+  });
 }
 
 export async function markAnalysisSucceeded(
@@ -160,7 +163,7 @@ export async function markAnalysisSucceeded(
   input: SucceededAnalysisInput,
 ): Promise<MealAnalysis> {
   return prisma.mealAnalysis.update({
-    where: { id },
+    where: { id, status: { in: ["QUEUED", "PROCESSING"] } },
     data: {
       status: "SUCCEEDED",
       nutrition: input.nutrition,
@@ -178,7 +181,7 @@ export async function markAnalysisSucceeded(
 
 export async function markAnalysisFailed(id: string, error: string): Promise<void> {
   await prisma.mealAnalysis.update({
-    where: { id },
+    where: { id, status: { in: ["QUEUED", "PROCESSING"] } },
     data: { status: "FAILED", error, completedAt: new Date() },
   });
 }

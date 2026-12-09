@@ -1,32 +1,20 @@
-# React + TypeScript + Vite
+# NutriSnap website
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+This React and TypeScript site introduces the mobile app with a sample meal analysis and links to Google Play. It also hosts the privacy policy and instructions for requesting account deletion.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Run these commands from `web/` with Bun installed.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+bun install --frozen-lockfile
+bun run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Use `bun run lint` to check the source. Run `bun run build` to typecheck and produce `dist/`, then `bun run preview` to serve the production build locally.
+
+## Editing and publishing
+
+- Edit the landing page and legal content in [src/pages](./src/pages/). The example meal photograph is served from [public/salmon.jpg](./public/salmon.jpg).
+- Update shared contact details and store links in [src/lib/site.ts](./src/lib/site.ts).
+- Deploy `dist/` to a static host. The home, privacy, and account deletion pages use the hash routes `#/`, `#/privacy`, and `#/delete-account`.

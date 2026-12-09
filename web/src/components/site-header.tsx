@@ -41,6 +41,7 @@ export function SiteHeader() {
         <a
           href={routeHref("home")}
           className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+          onClick={close}
           aria-label="NutriSnap home"
         >
           <LogoMark />
@@ -95,6 +96,7 @@ export function SiteHeader() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
+          aria-controls={open ? "mobile-navigation" : undefined}
           aria-expanded={open}
           aria-label={open ? "Close menu" : "Open menu"}
           className="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 lg:hidden"
@@ -105,7 +107,8 @@ export function SiteHeader() {
 
       {open && (
         <nav
-          className="border-t border-slate-200 bg-white px-4 pb-6 pt-2 lg:hidden"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 bg-white px-4 pb-6 pt-2 lg:hidden"
+          id="mobile-navigation"
           aria-label="Mobile"
         >
           {SECTION_LINKS.map((link) => (

@@ -12,7 +12,6 @@ export const SWEEP_ORPHANS_JOB_NAME = "sweep-orphans";
 export const STALLED_AFTER_MIN = 30;
 /** Uploads younger than this may still be in flight — never sweep them. */
 export const ORPHAN_GRACE_HOURS = 24;
-const ORPHAN_LIST_PAGES = 5;
 const ORPHAN_PAGE_SIZE = 1000;
 
 /** Fails QUEUED/PROCESSING rows the worker evidently lost (crash, deploy). */
@@ -40,12 +39,14 @@ export async function sweepOrphanUploads(): Promise<{ deleted: number }> {
   let continuationToken: string | undefined;
   let deleted = 0;
 
-  for (let page = 0; page < ORPHAN_LIST_PAGES; page++) {
+  do {
     const { objects, nextToken } = await listObjects("meals/", ORPHAN_PAGE_SIZE, continuationToken);
     const candidates = objects
       .filter(
         (object) =>
-          object.key.endsWith(".jpg") && (object.lastModified?.getTime() ?? 0) < graceCutoff,
+          object.key.endsWith(".jpg") &&
+          object.lastModified !== undefined &&
+          object.lastModified.getTime() < graceCutoff,
       )
       .map((object) => object.key);
     if (candidates.length > 0) {
@@ -54,8 +55,7 @@ export async function sweepOrphanUploads(): Promise<{ deleted: number }> {
       deleted += await deleteObjects(orphans);
     }
     continuationToken = nextToken;
-    if (continuationToken === undefined) break;
-  }
+  } while (continuationToken !== undefined);
 
   if (deleted > 0) {
     logger.info({ deleted }, "Swept orphan meal uploads");

@@ -21,9 +21,9 @@ export function resolveRoute(): SiteRoute {
   if (typeof window === "undefined") return "home";
   const fromHash = HASH_TO_ROUTE[window.location.hash];
   if (fromHash) return fromHash;
-  const path = window.location.pathname.toLowerCase();
-  if (path.includes("delete-account")) return "delete-account";
-  if (path.includes("privacy")) return "privacy";
+  const path = window.location.pathname.toLowerCase().replace(/\/+$/, "");
+  if (path === "/delete-account") return "delete-account";
+  if (path === "/privacy") return "privacy";
   return "home";
 }
 

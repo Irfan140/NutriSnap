@@ -47,13 +47,12 @@ export async function processMealAnalysis(job: Job<MealAnalysisJobData>): Promis
     logger.info({ analysisId }, "Skipping meal analysis job for missing row");
     return;
   }
-  if (row.status === "SUCCEEDED") {
+  if (row.status === "SUCCEEDED" || row.status === "FAILED") {
     return;
   }
 
-  await markAnalysisStatus(analysisId, "PROCESSING");
-
   try {
+    await markAnalysisStatus(analysisId, "PROCESSING");
     const head = await headObject(r2Key);
     if (!head) {
       throw new UnrecoverableError("Uploaded image not found. Please upload again.");
@@ -98,7 +97,7 @@ export async function processMealAnalysis(job: Job<MealAnalysisJobData>): Promis
       } catch (markError) {
         logger.error({ err: markError, analysisId }, "Failed to record terminal job failure");
       }
-    } else if (job.attemptsMade >= (job.opts.attempts ?? 1)) {
+    } else if (job.attemptsMade + 1 >= (job.opts.attempts ?? 1)) {
       // Last attempt exhausted: record the failure on the row now so the
       // polling client sees FAILED instead of waiting for the sweep.
       try {

@@ -14,6 +14,7 @@ import {
 import {
   createQueuedAnalysis,
   deleteAnalysisById,
+  failQueuedAnalysis,
   findReferencedR2Keys,
   findUserAnalysis,
   getUserMealStats,
@@ -74,6 +75,7 @@ type MealsStatsResponseBody =
 
 const defaultDeps: MealAnalysisDeps = {
   createQueuedAnalysis,
+  failQueuedAnalysis,
   findReferencedR2Keys,
   findUserAnalysis,
   listUserAnalyses,
@@ -160,7 +162,17 @@ export function createAiController(deps: MealAnalysisDeps = defaultDeps) {
     }
 
     const row = await deps.createQueuedAnalysis(userId, imageKey, env.OPENAI_VISION_MODEL);
-    await deps.enqueueMealAnalysis({ analysisId: row.id, r2Key: imageKey });
+    try {
+      await deps.enqueueMealAnalysis({ analysisId: row.id, r2Key: imageKey });
+    } catch (error) {
+      logger.warn({ err: error, analysisId: row.id }, "Meal queue submission failed");
+      const message = "Could not queue the analysis. Please try again.";
+      if (await deps.failQueuedAnalysis(row.id, message)) {
+        res.status(503).json({ error: message });
+        return;
+      }
+      // A lost acknowledgement can arrive after the worker has claimed the row.
+    }
     res.status(202).json({ analysisId: row.id, status: row.status });
   };
 

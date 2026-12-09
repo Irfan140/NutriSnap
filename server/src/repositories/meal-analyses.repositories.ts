@@ -16,6 +16,14 @@ export async function createQueuedAnalysis(
   });
 }
 
+export async function failQueuedAnalysis(id: string, error: string): Promise<boolean> {
+  const result = await prisma.mealAnalysis.updateMany({
+    where: { id, status: "QUEUED" },
+    data: { status: "FAILED", error, completedAt: new Date() },
+  });
+  return result.count > 0;
+}
+
 /** Loads an analysis only if it belongs to the given user (ownership check). */
 export async function findUserAnalysis(id: string, userId: string): Promise<MealAnalysis | null> {
   return prisma.mealAnalysis.findFirst({ where: { id, userId } });

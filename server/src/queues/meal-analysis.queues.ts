@@ -9,7 +9,8 @@ let queue: Queue<MealQueueJobData> | null = null;
 export function getMealAnalysisQueue(): Queue<MealQueueJobData> {
   if (!queue) {
     queue = new Queue<MealQueueJobData>(MEAL_ANALYSIS_QUEUE_NAME, {
-      connection: { url: env.REDIS_URL, maxRetriesPerRequest: null },
+      skipWaitingForReady: true,
+      connection: { url: env.REDIS_URL, maxRetriesPerRequest: 1 },
     });
   }
   return queue;
@@ -43,9 +44,9 @@ export async function closeMealAnalysisQueue(): Promise<void> {
  * the processor treats a missing row as done, so callers can proceed.
  */
 export async function removeAnalysisJob(analysisId: string): Promise<boolean> {
-  const job = await getMealAnalysisQueue().getJob(analysisId);
-  if (!job) return false;
   try {
+    const job = await getMealAnalysisQueue().getJob(analysisId);
+    if (!job) return false;
     await job.remove();
     return true;
   } catch {

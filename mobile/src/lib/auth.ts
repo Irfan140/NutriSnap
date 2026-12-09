@@ -46,7 +46,9 @@ export const authClient = createAuthClient({
  */
 export async function getSessionToken(): Promise<string | null> {
   const cookieHeader = await authClient.getCookie();
-  const match = cookieHeader.match(/(?:^|;\s*)better-auth\.session_token=([^;]+)/);
+  const match =
+    cookieHeader.match(/(?:^|;\s*)__Secure-better-auth\.session_token=([^;]+)/) ??
+    cookieHeader.match(/(?:^|;\s*)better-auth\.session_token=([^;]+)/);
   const value = match?.[1];
   if (!value) {
     return null;

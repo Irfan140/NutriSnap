@@ -38,6 +38,7 @@ function googleFailureMessage(err: unknown): string {
 
 export default function SignInScreen() {
   const { colors, cardShadow } = useTheme();
+  const { refetch: refreshSession } = authClient.useSession();
   const [signingIn, setSigningIn] = useState(false);
 
   const handleGoogleSignIn = useCallback(async () => {
@@ -88,14 +89,15 @@ export default function SignInScreen() {
         Alert.alert("Sign In Failed", res.error.message ?? "Could not sign in with Google");
         return;
       }
-      // Session established — the (app) gate redirects to the app.
+      // Refresh the session observed by the route guards after the cookie is stored.
+      await refreshSession();
     } catch (err) {
       console.error(JSON.stringify(err, null, 2));
       Alert.alert("Sign In Failed", googleFailureMessage(err));
     } finally {
       setSigningIn(false);
     }
-  }, [signingIn]);
+  }, [refreshSession, signingIn]);
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>

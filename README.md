@@ -1,56 +1,34 @@
 # NutriSnap
 
 <p align="center">
-  <img src="./assets/banner.png" alt="NutriSnap demo"/>
+  <img src="./assets/banner.png" alt="NutriSnap mobile app"/>
 </p>
 
-NutriSnap is a mobile AI meal analyzer built with Expo and React Native. Users sign in, choose a meal photo, and receive an AI-generated nutrition breakdown with calories, macronutrients, fiber, vitamins and minerals, a health score, practical advice, and healthier alternatives.
+NutriSnap estimates nutrition from a meal photo. Sign in with Google, take a picture or choose one from your gallery, and review estimated calories, macros, fiber, vitamins, and minerals. Each report includes a health score from 0 to 100, meal advice, and suggested alternatives.
 
+[Get NutriSnap on Google Play](https://play.google.com/store/apps/details?id=com.irfan140.NutriSnap)
 
-## Features
+## Using the app
 
-- **Meal photo analysis** - Choose a food image from the device gallery and send it to the analysis API.
-- **Nutrition breakdown** - Display calories, protein, carbohydrates, fat, fiber, and key vitamins and minerals.
-- **Health score** - Show a 0-100 score with an explanation of the result.
-- **AI guidance** - Render practical health advice, healthier alternatives, and a meal summary as Markdown.
-- **Authentication** - Clerk email/password sign-in, email verification during sign-up, and Google sign-in.
-- **Protected app navigation** - Authenticated users access the Home and Profile tabs; unauthenticated users are routed to sign-in or sign-up.
-- **Input and response validation** - Zod validation is used on both the mobile client and server.
-- **API protection** - The analysis endpoint requires a valid Clerk token and is limited to 20 requests per user per hour.
+- **Home** lets you submit a meal and read its nutrition report.
+- **History** lets you reopen past analyses or delete a meal.
+- **Profile** shows meal totals, average health score, and daily streaks.
+- **Account deletion** can be requested by email through the website’s account deletion page.
 
-## Tech Stack
+## Repository
 
-### Mobile
+| Directory | Purpose |
+| --- | --- |
+| [mobile](./mobile/) | Expo and React Native app with Expo Router, native Google sign-in, Better Auth, and TanStack Query |
+| [server](./server/) | Bun and Express API, Better Auth sessions in PostgreSQL, Prisma data access, and a BullMQ worker backed by Redis |
+| [web](./web/README.md) | React and Vite marketing site, privacy policy, and account deletion instructions |
 
-- Expo SDK 55 and Expo Router
-- React Native and TypeScript
-- Clerk Expo authentication
-- Expo Image Picker
-- React Native Markdown Display
-- React Native Circular Progress
-- Zod
+## How analysis works
 
-### Server
+1. The mobile app exchanges a native Google ID token for a Better Auth session. It uses the session cookie from SecureStore to authenticate API calls with a bearer token.
+2. The app prepares a JPEG, requests a short-lived upload URL from `POST /api/uploads/presign`, and uploads the photo directly to private Cloudflare R2 storage.
+3. The app submits the image key to `POST /api/aifood`. The API checks ownership and upload size, creates an analysis, and returns its ID when queued. Each user can submit up to 20 analyses per hour.
+4. A BullMQ worker reads the image, requests a nutrition estimate through LangChain and OpenAI, validates the response with Zod, and saves the outcome in PostgreSQL.
+5. The app polls `GET /api/aifood/:id` for up to four minutes. If polling times out, the user can check History later.
 
-- Bun runtime
-- Express
-- Clerk Express authentication
-- LangChain with `ChatOpenAI`
-- OpenAI vision model
-- Zod nutrition and request schemas
-- Pino request and application logging
-- CORS and Express rate limiting
-
-<!-- ## Architecture
-
-<p align="center">
-  <img src="./assets/architecture.png" alt="NutriSnap demo"/>
-</p> -->
-
-
-1. Clerk protects the mobile app and supplies a bearer token for authenticated requests.
-2. The user chooses a meal image from the gallery. The mobile app uploads it straight to private object storage via a short-lived presigned URL, then calls `POST /api/aifood` with the storage key.
-3. Express validates the Clerk session, storage key ownership, object existence/size, and per-user request limit, then enqueues a background job and returns `202`.
-4. A BullMQ worker downloads the image and sends it to the OpenAI vision model through LangChain, requesting a JSON nutrition analysis.
-5. The server validates the model output with Zod and persists the result (or a user-facing failure); the mobile app polls until it is done. History, stats, and deletion all operate on the stored rows and objects.
-6. The mobile app parses the `{ message }` response and renders the health score, nutrition rows, vitamins, advice, alternatives, and summary. The server also exposes `GET /health` for health checks.
+For local setup, environment configuration, verification commands, and deployment details, see the [repository guide](./AGENTS.md). Native Google sign-in requires a development or preview build.

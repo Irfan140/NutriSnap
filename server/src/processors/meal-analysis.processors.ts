@@ -88,13 +88,14 @@ export async function processMealAnalysis(job: Job<MealAnalysisJobData>): Promis
   } catch (error) {
     if (isMissingRowError(error)) {
       // Deleted mid-flight: nothing left to persist, job is done.
-      logger.info({ analysisId }, "Meal analysis row deleted during processing; skipping persist");
+      logger.info({ analysisId }, "Meal analysis deleted or already finalized; skipping persist");
       return;
     }
     if (error instanceof UnrecoverableError) {
       try {
         await markAnalysisFailed(analysisId, error.message);
       } catch (markError) {
+        if (isMissingRowError(markError)) return;
         logger.error({ err: markError, analysisId }, "Failed to record terminal job failure");
       }
     } else if (job.attemptsMade + 1 >= (job.opts.attempts ?? 1)) {
@@ -106,6 +107,7 @@ export async function processMealAnalysis(job: Job<MealAnalysisJobData>): Promis
           "Analysis failed due to a temporary network error. Please try again.",
         );
       } catch (markError) {
+        if (isMissingRowError(markError)) return;
         logger.error({ err: markError, analysisId }, "Failed to record exhausted-attempts failure");
       }
     }

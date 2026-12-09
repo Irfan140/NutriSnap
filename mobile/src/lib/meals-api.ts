@@ -36,8 +36,8 @@ function sleep(ms: number): Promise<void> {
 
 /**
  * Polls the analysis status endpoint until the job reaches a terminal state
- * (SUCCEEDED / FAILED) or the timeout elapses. Throws on transport errors,
- * unexpected payloads, or timeout — the caller maps these to user copy.
+ * (SUCCEEDED / FAILED) or the timeout elapses. Retries transport and gateway failures. Throws on
+ * unexpected payloads or timeout — the caller maps these to user copy.
  */
 export async function pollAnalysisUntilDone(
   statusUrl: string,
@@ -46,52 +46,76 @@ export async function pollAnalysisUntilDone(
 ): Promise<AnalysisFinal> {
   const intervalMs = options?.intervalMs ?? POLL_INTERVAL_MS;
   const timeoutMs = options?.timeoutMs ?? POLL_TIMEOUT_MS;
-  const startedAt = Date.now();
+  const deadline = Date.now() + timeoutMs;
+  const controller = new AbortController();
+  const timeoutError = new UserFacingError("Analysis is taking too long. Check History for the result.");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(timeoutError);
+      controller.abort();
+    }, timeoutMs);
+  });
 
-  for (;;) {
-    const token = await getToken();
-    if (!token) {
-      throw authExpired();
-    }
+  async function poll(): Promise<AnalysisFinal> {
+    while (Date.now() < deadline && !controller.signal.aborted) {
+      const token = await getToken();
+      if (controller.signal.aborted) throw timeoutError;
+      if (!token) throw authExpired();
 
-    const res = await fetch(statusUrl, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.status === 401) {
-      throw authExpired();
-    }
+      let res: Response | undefined;
+      try {
+        res = await fetch(statusUrl, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+      } catch {
+        if (controller.signal.aborted) throw timeoutError;
+      }
+      if (!res || [502, 503, 504].includes(res.status)) {
+        await sleep(Math.min(intervalMs, deadline - Date.now()));
+        continue;
+      }
+      if (res.status === 401) {
+        throw authExpired();
+      }
 
-    let payload: unknown;
-    try {
-      payload = await res.json();
-    } catch {
-      throw new UserFacingError(`Unexpected server response (${res.status}).`);
-    }
+      let payload: unknown;
+      try {
+        payload = await res.json();
+      } catch {
+        throw new UserFacingError(`Unexpected server response (${res.status}).`);
+      }
 
-    if (res.status === 404) {
-      throw new UserFacingError("Analysis not found on the server.");
-    }
-    if (!res.ok && res.status !== 422) {
-      throw new UserFacingError(`Analysis check failed (${res.status}).`);
-    }
+      if (res.status === 404) {
+        throw new UserFacingError("Analysis not found on the server.");
+      }
+      if (!res.ok && res.status !== 422) {
+        throw new UserFacingError(`Analysis check failed (${res.status}).`);
+      }
 
-    const parsed = analysisStatusResponseSchema.safeParse(payload);
-    if (!parsed.success) {
-      throw new UserFacingError("Unexpected server response.");
-    }
+      const parsed = analysisStatusResponseSchema.safeParse(payload);
+      if (!parsed.success) {
+        throw new UserFacingError("Unexpected server response.");
+      }
 
-    const status = parsed.data.status;
-    if (status === "SUCCEEDED") {
-      return { outcome: "succeeded", payload: parsed.data };
-    }
-    if (status === "FAILED") {
-      return { outcome: "failed", payload: parsed.data };
-    }
+      const status = parsed.data.status;
+      if (status === "SUCCEEDED") {
+        return { outcome: "succeeded", payload: parsed.data };
+      }
+      if (status === "FAILED") {
+        return { outcome: "failed", payload: parsed.data };
+      }
 
-    if (Date.now() - startedAt > timeoutMs) {
-      throw new UserFacingError("Analysis is taking too long. Please try again.");
+      await sleep(Math.min(intervalMs, deadline - Date.now()));
     }
-    await sleep(intervalMs);
+    throw timeoutError;
+  }
+
+  try {
+    return await Promise.race([poll(), timeout]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 

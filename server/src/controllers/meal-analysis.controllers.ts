@@ -14,6 +14,8 @@ import {
 import {
   createQueuedAnalysis,
   deleteAnalysisById,
+  failQueuedAnalysis,
+  findReferencedR2Keys,
   findUserAnalysis,
   getUserMealStats,
   listUserAnalyses,
@@ -73,6 +75,8 @@ type MealsStatsResponseBody =
 
 const defaultDeps: MealAnalysisDeps = {
   createQueuedAnalysis,
+  failQueuedAnalysis,
+  findReferencedR2Keys,
   findUserAnalysis,
   listUserAnalyses,
   getUserMealStats,
@@ -158,7 +162,17 @@ export function createAiController(deps: MealAnalysisDeps = defaultDeps) {
     }
 
     const row = await deps.createQueuedAnalysis(userId, imageKey, env.OPENAI_VISION_MODEL);
-    await deps.enqueueMealAnalysis({ analysisId: row.id, r2Key: imageKey });
+    try {
+      await deps.enqueueMealAnalysis({ analysisId: row.id, r2Key: imageKey });
+    } catch (error) {
+      logger.warn({ err: error, analysisId: row.id }, "Meal queue submission failed");
+      const message = "Could not queue the analysis. Please try again.";
+      if (await deps.failQueuedAnalysis(row.id, message)) {
+        res.status(503).json({ error: message });
+        return;
+      }
+      // A lost acknowledgement can arrive after the worker has claimed the row.
+    }
     res.status(202).json({ analysisId: row.id, status: row.status });
   };
 
@@ -313,7 +327,8 @@ export function createAiController(deps: MealAnalysisDeps = defaultDeps) {
     await deps.removeAnalysisJob(row.id);
     await deps.deleteAnalysisById(row.id);
     try {
-      await deps.deleteObject(row.r2Key);
+      const referenced = await deps.findReferencedR2Keys([row.r2Key]);
+      if (!referenced.has(row.r2Key)) await deps.deleteObject(row.r2Key);
     } catch (error) {
       // The orphan sweeper backstops: log and still report success.
       logger.warn({ err: error, analysisId: row.id }, "Failed to delete R2 object with analysis");

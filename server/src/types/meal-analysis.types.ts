@@ -80,6 +80,8 @@ export type MealAnalysisDeps = {
   readonly getUserMealStats: (userId: string) => Promise<UserMealStats>;
   readonly removeAnalysisJob: (analysisId: string) => Promise<boolean>;
   readonly deleteAnalysisById: (id: string) => Promise<void>;
+  readonly findReferencedR2Keys: (keys: readonly string[]) => Promise<Set<string>>;
   readonly deleteObject: (key: string) => Promise<void>;
+  readonly failQueuedAnalysis: (id: string, error: string) => Promise<boolean>;
   readonly enqueueMealAnalysis: (data: MealAnalysisJobData) => Promise<string>;
 };

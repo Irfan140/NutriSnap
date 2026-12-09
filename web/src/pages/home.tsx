@@ -9,7 +9,6 @@ import {
   History,
   ImagePlus,
   LogIn,
-  Salad,
   Server,
   ShieldCheck,
   Smartphone,
@@ -29,19 +28,6 @@ const HERO_POINTS = [
   "Calories, protein, carbs, fat & fiber",
   "Health score from 0–100, explained",
   "History, stats & daily streaks",
-] as const;
-
-const TOOL_CHIPS = [
-  "Expo",
-  "React Native",
-  "Bun",
-  "Express",
-  "OpenAI",
-  "Clerk",
-  "Prisma",
-  "Cloudflare R2",
-  "BullMQ",
-  "Tailwind CSS",
 ] as const;
 
 const FEATURES = [
@@ -81,7 +67,7 @@ const STEPS = [
   {
     icon: LogIn,
     title: "Sign in securely",
-    text: "Create an account with email or Google. Clerk handles authentication and keeps your session safe.",
+    text: "Sign in with your Google account to save your meals and see your history.",
   },
   {
     icon: ImagePlus,
@@ -104,7 +90,7 @@ const STACK = [
   {
     icon: Smartphone,
     title: "Mobile app",
-    text: "Expo SDK 55 with React Native, Expo Router navigation, Clerk auth, and TanStack Query data hooks.",
+    text: "Expo SDK 55 with React Native, Expo Router navigation, Better Auth, and TanStack Query data hooks.",
   },
   {
     icon: Server,
@@ -193,47 +179,31 @@ function MacroBar({
   );
 }
 
-function PhoneMock() {
+function MealPreview() {
   return (
-    <div className="relative mx-auto w-full max-w-[320px]">
-      <div
-        className="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-emerald-200/70 via-transparent to-indigo-200/60 blur-2xl"
-        aria-hidden="true"
-      />
-      <div className="relative rounded-[2.5rem] border border-slate-200 bg-white p-3 shadow-xl">
-        <div className="overflow-hidden rounded-[2rem] bg-slate-50">
-          <div className="flex items-center justify-between bg-slate-900 px-4 py-3">
-            <p className="text-xs font-bold text-white">Today&apos;s lunch</p>
-            <span className="rounded-full bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
-              Score 82
-            </span>
-          </div>
-          <div className="flex items-center gap-3 bg-gradient-to-br from-emerald-500 to-emerald-700 px-4 py-5 text-white">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
-              <Salad className="h-6 w-6" />
-            </span>
-            <div>
-              <p className="text-sm font-bold">Grilled salmon bowl</p>
-              <p className="text-xs text-emerald-50">520 kcal · analyzed in seconds</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-4 p-4">
-            <ScoreRing score={82} />
-            <div className="flex-1 space-y-3">
-              <MacroBar label="Protein" grams="34g" pct={76} barClass="bg-emerald-500" />
-              <MacroBar label="Carbs" grams="45g" pct={58} barClass="bg-indigo-400" />
-              <MacroBar label="Fat" grams="18g" pct={40} barClass="bg-amber-400" />
-            </div>
-          </div>
-          <div className="mx-4 mb-4 rounded-xl bg-emerald-50 p-3 ring-1 ring-emerald-100">
-            <p className="text-[11px] leading-relaxed text-emerald-900">
-              Great balance of protein and fiber. Try brown rice next time for
-              extra staying power.
-            </p>
+    <figure className="mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-emerald-950/10 bg-white shadow-xl shadow-emerald-950/10">
+      <div className="relative">
+        <img src={`${import.meta.env.BASE_URL}salmon.jpg`} width="960" height="640"
+          alt="Cooked salmon served with vegetables" className="aspect-[16/10] w-full object-cover" />
+        <figcaption className="absolute bottom-4 left-4 rounded-full bg-white px-3 py-1 text-xs font-semibold text-emerald-950">
+          Sample meal analysis
+        </figcaption>
+      </div>
+      <div className="p-5 sm:p-7">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-xl font-bold tracking-tight text-emerald-950">Salmon with vegetables</h2>
+          <span className="shrink-0 text-sm font-semibold text-slate-600">520 kcal</span>
+        </div>
+        <div className="mt-5 flex items-center gap-6 border-t border-slate-200 pt-5">
+          <div className="text-center"><ScoreRing score={82} /><p className="text-xs font-semibold text-slate-600">Health score</p></div>
+          <div className="flex-1 space-y-3">
+            <MacroBar label="Protein" grams="34 g" pct={76} barClass="bg-emerald-600" />
+            <MacroBar label="Carbs" grams="45 g" pct={58} barClass="bg-amber-500" />
+            <MacroBar label="Fat" grams="18 g" pct={40} barClass="bg-orange-400" />
           </div>
         </div>
       </div>
-    </div>
+    </figure>
   );
 }
 
@@ -263,27 +233,15 @@ export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:44px_44px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]"
-          aria-hidden="true"
-        />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-2 lg:pb-24 lg:pt-20">
+      <section className="border-b border-emerald-950/10 bg-[#f5f6ec]">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-20">
           <div>
-            <Badge>
-              <Sparkles className="h-3.5 w-3.5" />
-              AI-powered nutrition · Expo + Bun + OpenAI
-            </Badge>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-              Snap your meal.{" "}
-              <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">
-                Know your nutrition.
-              </span>
+            <h1 className="text-5xl font-semibold leading-[1.03] tracking-[-0.055em] text-emerald-950 sm:text-6xl lg:text-7xl">
+              Snap your meal.<br />
+              <span className="font-serif font-normal italic text-emerald-700">Know your nutrition.</span>
             </h1>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-slate-500">
-              NutriSnap turns a single food photo into calories, macros, a
-              0–100 health score, and practical guidance — then tracks your
-              history, stats, and streaks.
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-slate-700">
+              Turn a food photo into an estimate of calories and macros, with practical guidance for your next meal.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href={SITE.playStoreUrl} target="_blank" rel="noreferrer" size="lg">
@@ -314,23 +272,7 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <PhoneMock />
-        </div>
-      </section>
-
-      {/* Tool strip */}
-      <section className="border-y border-slate-200 bg-white" aria-label="Built with">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-          <p className="text-center text-xs font-bold uppercase tracking-widest text-slate-400">
-            Built with modern tools
-          </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {TOOL_CHIPS.map((tool) => (
-              <Badge key={tool} variant="muted">
-                {tool}
-              </Badge>
-            ))}
-          </div>
+          <MealPreview />
         </div>
       </section>
 

@@ -186,12 +186,15 @@ export async function deleteObjects(keys: readonly string[]): Promise<number> {
   if (keys.length === 0) return 0;
   const config = requireR2Config();
   let deleted = 0;
+  let failed = 0;
   for (let i = 0; i < keys.length; i += 1000) {
     const chunk = keys.slice(i, i + 1000).map((Key) => ({ Key }));
     const response = await getR2Client().send(
       new DeleteObjectsCommand({ Bucket: config.bucket, Delete: { Objects: chunk } }),
     );
     deleted += response.Deleted?.length ?? 0;
+    failed += response.Errors?.length ?? 0;
   }
+  if (failed > 0) throw new Error(`R2 failed to delete ${failed} objects`);
   return deleted;
 }

@@ -14,6 +14,7 @@ import {
 import {
   createQueuedAnalysis,
   deleteAnalysisById,
+  findReferencedR2Keys,
   findUserAnalysis,
   getUserMealStats,
   listUserAnalyses,
@@ -73,6 +74,7 @@ type MealsStatsResponseBody =
 
 const defaultDeps: MealAnalysisDeps = {
   createQueuedAnalysis,
+  findReferencedR2Keys,
   findUserAnalysis,
   listUserAnalyses,
   getUserMealStats,
@@ -313,7 +315,8 @@ export function createAiController(deps: MealAnalysisDeps = defaultDeps) {
     await deps.removeAnalysisJob(row.id);
     await deps.deleteAnalysisById(row.id);
     try {
-      await deps.deleteObject(row.r2Key);
+      const referenced = await deps.findReferencedR2Keys([row.r2Key]);
+      if (!referenced.has(row.r2Key)) await deps.deleteObject(row.r2Key);
     } catch (error) {
       // The orphan sweeper backstops: log and still report success.
       logger.warn({ err: error, analysisId: row.id }, "Failed to delete R2 object with analysis");

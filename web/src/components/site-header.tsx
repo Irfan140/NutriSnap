@@ -16,7 +16,6 @@ import { cn } from "../lib/utils";
 const SECTION_LINKS = [
   { id: "features", label: "Features" },
   { id: "how-it-works", label: "How it works" },
-  { id: "tech", label: "Tech stack" },
   { id: "faq", label: "FAQ" },
 ] as const;
 
@@ -36,8 +35,8 @@ export function SiteHeader() {
   const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-cream/95 backdrop-blur-md">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <a
           href={routeHref("home")}
           className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
@@ -45,7 +44,7 @@ export function SiteHeader() {
           aria-label="NutriSnap home"
         >
           <LogoMark />
-          <span className="text-lg font-extrabold tracking-tight text-slate-900">
+          <span className="text-xl font-extrabold tracking-tight text-slate-900">
             {SITE.name}
           </span>
         </a>
@@ -87,7 +86,7 @@ export function SiteHeader() {
           >
             <GithubIcon className="h-5 w-5" />
           </a>
-          <Button href={SITE.playStoreUrl} target="_blank" rel="noreferrer" size="sm">
+          <Button href={SITE.playStoreUrl} target="_blank" rel="noreferrer" size="md">
             <PlayStoreIcon className="h-5 w-5" />
             Get it on Google Play
           </Button>
@@ -107,7 +106,7 @@ export function SiteHeader() {
 
       {open && (
         <nav
-          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 bg-white px-4 pb-6 pt-2 lg:hidden"
+          className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-slate-200 bg-white px-4 pb-6 pt-2 lg:hidden"
           id="mobile-navigation"
           aria-label="Mobile"
         >

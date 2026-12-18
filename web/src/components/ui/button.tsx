@@ -10,7 +10,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700",
+        primary: "bg-pine text-white shadow-sm hover:bg-emerald-700",
         secondary:
           "bg-white text-slate-900 ring-1 ring-slate-200 hover:bg-slate-50",
         dark: "bg-slate-900 text-white hover:bg-slate-700",

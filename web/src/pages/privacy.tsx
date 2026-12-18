@@ -14,7 +14,7 @@ function PolicyCard({
 }) {
   return (
     <section
-      className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 ${first ? "" : "mt-5"}`}
+      className={`rounded-3xl border border-slate-200 bg-white p-6 shadow-none sm:p-8 ${first ? "" : "mt-5"}`}
     >
       {children}
     </section>
@@ -39,10 +39,10 @@ function UL({ children }: { children: ReactNode }) {
 
 export default function PrivacyPage() {
   return (
-    <div className="border-b border-slate-200 bg-gradient-to-br from-emerald-700 to-emerald-900">
+    <div className="border-b border-slate-200 bg-pine">
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
         <Badge variant="dark">{SITE.name}</Badge>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <h1 className="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
           Privacy Policy
         </h1>
         <p className="mt-2 text-[15px] text-emerald-50">

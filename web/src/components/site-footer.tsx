@@ -14,8 +14,8 @@ const PRODUCT_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="bg-slate-950 text-slate-300">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="bg-pine text-slate-300">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
             <LogoMark />
@@ -23,14 +23,14 @@ export function SiteFooter() {
               {SITE.name}
             </span>
           </div>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-emerald-100/80">
             An AI meal analyzer. Snap a photo of your food and get calories,
             macros, a health score, and practical guidance.
           </p>
         </div>
 
         <nav aria-label="Product">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-sprout">
             Product
           </h2>
           <ul className="mt-4 space-y-2.5 text-sm">
@@ -49,7 +49,7 @@ export function SiteFooter() {
         </nav>
 
         <nav aria-label="Legal">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-sprout">
             Legal
           </h2>
           <ul className="mt-4 space-y-2.5 text-sm">
@@ -70,7 +70,7 @@ export function SiteFooter() {
         </nav>
 
         <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-sprout">
             Project
           </h2>
           <ul className="mt-4 space-y-2.5 text-sm">
@@ -110,7 +110,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-sprout sm:flex-row sm:px-6">
           <p>© 2026 {SITE.name}. All rights reserved.</p>
           <p>Privacy-first AI nutrition.</p>
         </div>

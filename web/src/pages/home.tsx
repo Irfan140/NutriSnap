@@ -1,142 +1,105 @@
+import { useState } from "react";
 import {
-  ArrowRight,
+  ArrowDown,
+  ArrowUpRight,
   Camera,
-  Check,
+  ChartPie,
   ChevronDown,
-  Flame,
-  Globe,
-  HeartPulse,
   History,
-  ImagePlus,
-  LogIn,
-  Server,
+  ScanLine,
   ShieldCheck,
-  Smartphone,
   Sparkles,
-  Trash2,
 } from "lucide-react";
-import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
+import { Card, CardTitle, CardDescription } from "../components/ui/card";
 import { PlayStoreIcon } from "../components/play-store-icon";
-import { Card, CardContent, CardDescription, CardTitle } from "../components/ui/card";
 import { SITE, contactHref } from "../lib/site";
-import { routeHref } from "../lib/router";
+import { navigateToSection, routeHref } from "../lib/router";
 
-/* ---------------------------------- data --------------------------------- */
-
-const HERO_POINTS = [
-  "Calories, protein, carbs, fat & fiber",
-  "Health score from 0–100, explained",
-  "History, stats & daily streaks",
-] as const;
-
-const FEATURES = [
+const features = [
   {
-    icon: Camera,
-    title: "Snap any meal",
-    text: "Pick a meal photo from your gallery. The app normalizes it to a compact JPEG so uploads are fast and light.",
+    icon: ChartPie,
+    title: "See the breakdown",
+    text: "Check estimated calories, protein, carbs, fat and fiber alongside the vitamins in your meal.",
   },
   {
     icon: Sparkles,
-    title: "AI nutrition breakdown",
-    text: "A vision model reads your photo and returns calories, protein, carbs, fat, fiber, vitamins, and minerals.",
-  },
-  {
-    icon: HeartPulse,
-    title: "Health score 0–100",
-    text: "Every meal gets a clear score with an explanation, plus practical advice and healthier alternatives.",
+    title: "Understand your score",
+    text: "See what went into your meal’s score and get practical ideas for your next plate.",
   },
   {
     icon: History,
-    title: "History & meal detail",
-    text: "Browse past analyses newest-first with thumbnails and scores, and reopen any meal for the full breakdown.",
+    title: "Revisit your meals",
+    text: "Browse photos by date, reopen a report or check your average score and daily streak.",
   },
-  {
-    icon: Flame,
-    title: "Stats & streaks",
-    text: "Track totals, average score, and daily streaks on your profile to stay consistent over time.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Private by design",
-    text: "Photos live in private storage behind short-lived URLs. No ads, no trackers — delete anything, anytime.",
-  },
-] as const;
+];
 
-const STEPS = [
-  {
-    icon: LogIn,
-    title: "Sign in securely",
-    text: "Sign in with your Google account to save your meals and see your history.",
-  },
-  {
-    icon: ImagePlus,
-    title: "Snap your meal",
-    text: "Choose a food photo. It uploads straight to private storage through a short-lived presigned URL.",
-  },
-  {
-    icon: Sparkles,
-    title: "AI does the analysis",
-    text: "A background worker sends the photo to a vision model, validates the result, and saves your report.",
-  },
-  {
-    icon: History,
-    title: "Review & track",
-    text: "Get your score, macros, and guidance in seconds — then build history, stats, and streaks over time.",
-  },
-] as const;
+const steps = [
+  [
+    "Frame your plate",
+    "Sign in with Google, then take a photo or choose one from your gallery. Include the whole meal in good light.",
+  ],
+  [
+    "Tap Analyze meal",
+    "NutriSnap uses AI to identify the foods in your photo and estimate their portions and nutrients.",
+  ],
+  [
+    "Read your report",
+    "Review your estimates and suggested swaps. Find the report again anytime in Meal history.",
+  ],
+];
 
-const STACK = [
-  {
-    icon: Smartphone,
-    title: "Mobile app",
-    text: "Expo SDK 55 with React Native, Expo Router navigation, Better Auth, and TanStack Query data hooks.",
-  },
-  {
-    icon: Server,
-    title: "API & AI",
-    text: "Bun + Express API, BullMQ background jobs, LangChain with an OpenAI vision model, Prisma + Postgres.",
-  },
-  {
-    icon: Globe,
-    title: "Web & docs",
-    text: "This site — React, TypeScript, Vite, and Tailwind CSS. Privacy and account-deletion pages included.",
-  },
-] as const;
+const questions = [
+  [
+    "How accurate are the estimates?",
+    "A photo can hide ingredients like cooking oil, dressings and fillings. Portion sizes can also be hard to judge. Treat the numbers as a guide.",
+  ],
+  [
+    "What does the health score mean?",
+    "NutriSnap gives each meal a score out of 100 based on its estimated nutritional balance. Open the report to see the reasoning behind the score.",
+  ],
+  [
+    "Can I use a photo I already took?",
+    "Yes. Select Choose from gallery on the home screen and pick a clear photo of your meal.",
+  ],
+  [
+    "Can I delete a meal?",
+    "Yes. Open Meal history, select the meal and use the delete option to remove its photo and analysis.",
+  ],
+];
 
-const FAQS = [
-  {
-    q: "How does NutriSnap analyze my meal?",
-    a: "You pick a meal photo, the app uploads it to private storage, and a background job sends it to an AI vision model. The model returns structured nutrition data — calories, macros, fiber, vitamins, and a health score — which the app renders with advice, alternatives, and a summary.",
-  },
-  {
-    q: "What does the health score mean?",
-    a: "Every analysis includes a score from 0 to 100 with a written explanation, so you can see at a glance how a meal fits your goals and what would make it better.",
-  },
-  {
-    q: "Is my data private?",
-    a: "Yes. Meal photos are stored in a private bucket and served only through short-lived signed URLs. The app uses no advertising identifiers or third-party analytics SDKs, and you can delete any meal — or your whole account — at any time.",
-  },
-  {
-    q: "How do I delete my account?",
-    a: "Request deletion by email from the account deletion page — we verify your request and then remove your meals, photos, stats, and profile immediately.",
-  },
-  {
-    q: "Where can I see the code or contribute?",
-    a: "NutriSnap is developed in the open on GitHub — mobile app, API server, and this website all live in one repository. Issues and pull requests are welcome.",
-  },
-] as const;
-
-/* -------------------------------- components ------------------------------ */
+function Download() {
+  return (
+    <Button href={SITE.playStoreUrl} size="lg" className="h-14 gap-3">
+      <PlayStoreIcon className="size-6" />
+      Get it on Google Play
+    </Button>
+  );
+}
 
 function ScoreRing({ score }: { score: number }) {
   const r = 34;
   const c = 2 * Math.PI * r;
   const filled = (score / 100) * c;
   return (
-    <div className="relative h-24 w-24 shrink-0" role="img" aria-label={`Health score ${score} out of 100`}>
-      <svg viewBox="0 0 84 84" className="h-24 w-24 -rotate-90" aria-hidden="true">
-        <circle cx="42" cy="42" r={r} fill="none" strokeWidth="9" className="stroke-emerald-100" />
+    <div
+      className="relative size-16 shrink-0"
+      role="img"
+      aria-label={`Health score ${score} out of 100`}
+    >
+      <svg
+        viewBox="0 0 84 84"
+        className="size-16 -rotate-90"
+        aria-hidden="true"
+      >
+        <circle
+          cx="42"
+          cy="42"
+          r={r}
+          fill="none"
+          strokeWidth="9"
+          className="stroke-emerald-100"
+        />
         <circle
           cx="42"
           cy="42"
@@ -149,327 +112,227 @@ function ScoreRing({ score }: { score: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="text-2xl font-extrabold text-slate-900">{score}</span>
-      </div>
-    </div>
-  );
-}
-
-function MacroBar({
-  label,
-  grams,
-  pct,
-  barClass,
-}: {
-  label: string;
-  grams: string;
-  pct: number;
-  barClass: string;
-}) {
-  return (
-    <div>
-      <div className="flex items-baseline justify-between text-xs">
-        <span className="font-semibold text-slate-700">{label}</span>
-        <span className="font-bold text-slate-900">{grams}</span>
-      </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
-        <div className={`h-full rounded-full ${barClass}`} style={{ width: `${pct}%` }} />
+        <span className="text-xl font-extrabold text-slate-900">{score}</span>
       </div>
     </div>
   );
 }
 
 function MealPreview() {
+  const [showResult, setShowResult] = useState(true);
   return (
-    <figure className="mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-emerald-950/10 bg-white shadow-xl shadow-emerald-950/10">
-      <div className="relative">
-        <img src={`${import.meta.env.BASE_URL}salmon.jpg`} width="960" height="640"
-          alt="Cooked salmon served with vegetables" className="aspect-[16/10] w-full object-cover" />
-        <figcaption className="absolute bottom-4 left-4 rounded-full bg-white px-3 py-1 text-xs font-semibold text-emerald-950">
-          Sample meal analysis
-        </figcaption>
-      </div>
-      <div className="p-5 sm:p-7">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-xl font-bold tracking-tight text-emerald-950">Salmon with vegetables</h2>
-          <span className="shrink-0 text-sm font-semibold text-slate-600">520 kcal</span>
-        </div>
-        <div className="mt-5 flex items-center gap-6 border-t border-slate-200 pt-5">
-          <div className="text-center"><ScoreRing score={82} /><p className="text-xs font-semibold text-slate-600">Health score</p></div>
-          <div className="flex-1 space-y-3">
-            <MacroBar label="Protein" grams="34 g" pct={76} barClass="bg-emerald-600" />
-            <MacroBar label="Carbs" grams="45 g" pct={58} barClass="bg-amber-500" />
-            <MacroBar label="Fat" grams="18 g" pct={40} barClass="bg-orange-400" />
-          </div>
+    <figure className="relative mx-auto w-full max-w-xl pb-12 sm:pb-16">
+      <div className="relative overflow-hidden rounded-[2rem] bg-pine sm:rounded-[3rem]">
+        <img
+          src="/salmon.jpg"
+          alt="Grilled salmon with vegetables"
+          fetchPriority="high"
+          className="aspect-square w-full sm:aspect-[6/5] object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-[8%] top-[18%] bottom-[32%] sm:bottom-[25%] text-sprout"
+        >
+          <span className="absolute top-0 left-0 size-9 rounded-tl-2xl border-t-4 border-l-4" />
+          <span className="absolute top-0 right-0 size-9 rounded-tr-2xl border-t-4 border-r-4" />
+          <span className="absolute bottom-0 right-0 size-9 rounded-br-2xl border-b-4 border-r-4" />
+          <span className="absolute bottom-0 left-0 size-9 rounded-bl-2xl border-b-4 border-l-4" />
         </div>
       </div>
+      <div className="absolute inset-x-[5%] bottom-0">
+        {showResult ? (
+          <Card className="rounded-3xl border-0 p-4 shadow-xl shadow-pine/10 sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold text-slate-600">
+                  Salmon &amp; vegetables
+                </p>
+                <p className="text-3xl font-bold tracking-tight sm:text-4xl">
+                  520 <span className="text-base font-medium">kcal</span>
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-col-reverse items-center sm:flex-row sm:gap-1">
+                <span className="text-xs font-semibold sm:text-sm">
+                  Health score
+                </span>
+                <ScoreRing score={82} />
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-4 text-xs sm:text-sm">
+              {["Protein 34g", "Carbs 45g", "Fat 18g"].map((item, i) => (
+                <span className="flex items-center gap-1.5" key={item}>
+                  <span
+                    className={
+                      [
+                        "size-2 rounded-full bg-emerald-600",
+                        "size-2 rounded-full bg-amber-400",
+                        "size-2 rounded-full bg-violet-400",
+                      ][i]
+                    }
+                  />
+                  {item}
+                </span>
+              ))}
+            </div>
+          </Card>
+        ) : null}
+      </div>
+      <Button
+        variant="secondary"
+        className="absolute top-[5%] right-[5%] h-8 gap-1 px-3 text-xs"
+        aria-pressed={showResult}
+        onClick={() => setShowResult(!showResult)}
+      >
+        <ScanLine className="size-4" />
+        {showResult ? "Hide report" : "Show report"}
+      </Button>
+      <figcaption className="absolute top-[5%] left-[7%] flex h-8 items-center text-xs font-semibold tracking-wider text-white uppercase">
+        Sample meal
+      </figcaption>
     </figure>
   );
 }
 
-function SectionHeading({
-  eyebrow,
-  title,
-  text,
-}: {
-  eyebrow: string;
-  title: string;
-  text: string;
-}) {
-  return (
-    <div className="mx-auto max-w-2xl text-center">
-      <Badge>{eyebrow}</Badge>
-      <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-        {title}
-      </h2>
-      <p className="mt-3 text-base leading-relaxed text-slate-500">{text}</p>
-    </div>
-  );
-}
-
-/* ----------------------------------- page --------------------------------- */
-
 export default function HomePage() {
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-emerald-950/10 bg-[#f5f6ec]">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-20">
-          <div>
-            <h1 className="text-5xl font-semibold leading-[1.03] tracking-[-0.055em] text-emerald-950 sm:text-6xl lg:text-7xl">
-              Snap your meal.<br />
-              <span className="font-serif font-normal italic text-emerald-700">Know your nutrition.</span>
-            </h1>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-slate-700">
-              Turn a food photo into an estimate of calories and macros, with practical guidance for your next meal.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button href={SITE.playStoreUrl} target="_blank" rel="noreferrer" size="lg">
-                <PlayStoreIcon className="h-6 w-6" />
-                Get it on Google Play
-              </Button>
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() =>
-                  document
-                    .getElementById("how-it-works")
-                    ?.scrollIntoView({ behavior: "smooth" })
-                }
-              >
-                See how it works
-                <ArrowRight className="h-4 w-4" />
-              </Button>
+      <section className="mx-auto grid min-h-[calc(100dvh-5rem)] max-w-7xl items-center gap-12 px-5 py-12 sm:px-6 lg:grid-cols-2 lg:py-20">
+        <div>
+          <p className="mb-6 flex items-center gap-2 text-sm font-semibold text-emerald-700">
+            <ScanLine className="size-5" />
+            AI meal scanner for Android
+          </p>
+          <h1 className="text-[clamp(3.2rem,7.1vw,6.3rem)] leading-[1] font-semibold tracking-[-0.075em]">
+            What’s on
+            <br />
+            <em className="font-serif font-normal tracking-[-0.06em] text-emerald-700">
+              your plate?
+            </em>
+          </h1>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-slate-600">
+            Snap a meal to estimate calories and macros, understand your health
+            score and find simple ways to balance your next plate.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-6">
+            <Download />
+            <Button
+              variant="ghost"
+              className="px-0 hover:bg-transparent"
+              onClick={() => navigateToSection("how-it-works")}
+            >
+              How it works <ArrowDown className="size-4" />
+            </Button>
+          </div>
+        </div>
+        <MealPreview />
+      </section>
+      <section
+        id="features"
+        className="scroll-mt-20 bg-pine text-white"
+        aria-label="Features"
+      >
+        <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-3">
+          {features.map(({ icon: Icon, title, text }) => (
+            <div key={title}>
+              <Icon className="mb-5 size-8 text-sprout" />
+              <CardTitle className="text-xl text-white">{title}</CardTitle>
+              <CardDescription className="mt-3 max-w-sm text-base text-emerald-50/80">
+                {text}
+              </CardDescription>
             </div>
-            <ul className="mt-8 space-y-2.5">
-              {HERO_POINTS.map((point) => (
-                <li key={point} className="flex items-center gap-2.5 text-sm font-medium text-slate-700">
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                    <Check className="h-3 w-3" strokeWidth={3} />
-                  </span>
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <MealPreview />
+          ))}
         </div>
       </section>
-
-      {/* Features */}
-      <section id="features" className="scroll-mt-24">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-          <SectionHeading
-            eyebrow="Features"
-            title="Everything you need to eat smarter"
-            text="From photo to insight in seconds — with history and streaks that keep you going."
-          />
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((feature) => (
-              <Card key={feature.title} className="transition-shadow hover:shadow-md">
-                <CardContent>
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
-                    <feature.icon className="h-5 w-5" />
-                  </span>
-                  <CardTitle className="mt-4">{feature.title}</CardTitle>
-                  <CardDescription className="mt-2">{feature.text}</CardDescription>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+      <section
+        id="how-it-works"
+        className="mx-auto grid max-w-7xl scroll-mt-20 gap-10 px-6 py-20 lg:grid-cols-2"
+      >
+        <div>
+          <Camera className="mb-6 size-9 text-emerald-700" />
+          <h2 className="max-w-md text-5xl font-semibold tracking-tight">
+            From photo to meal report
+          </h2>
         </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how-it-works" className="scroll-mt-24 border-y border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-          <SectionHeading
-            eyebrow="How it works"
-            title="Photo to insight in four steps"
-            text="A simple flow on the surface, powered by a robust queue-based pipeline underneath."
-          />
-          <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((step, i) => (
-              <li key={step.title} className="relative">
-                <Card className="h-full">
-                  <CardContent>
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white">
-                        <step.icon className="h-5 w-5" />
-                      </span>
-                      <span className="text-4xl font-extrabold text-slate-100">
-                        {i + 1}
-                      </span>
-                    </div>
-                    <CardTitle className="mt-4">{step.title}</CardTitle>
-                    <CardDescription className="mt-2">{step.text}</CardDescription>
-                  </CardContent>
-                </Card>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* Privacy band */}
-      <section aria-label="Privacy first">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-          <div className="relative overflow-hidden rounded-3xl bg-slate-950 px-6 py-12 sm:px-12 lg:px-16">
-            <div
-              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl"
-              aria-hidden="true"
-            />
-            <div className="relative grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
+        <ol className="divide-y divide-pine/15">
+          {steps.map(([title, text], i) => (
+            <li key={title} className="flex gap-5 py-6 first:pt-0">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sprout font-bold text-pine">
+                {i + 1}
+              </span>
               <div>
-                <Badge variant="dark">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Privacy first
-                </Badge>
-                <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                  Your meals are yours.
-                </h2>
-                <p className="mt-3 max-w-xl leading-relaxed text-slate-400">
-                  Photos live in private storage behind short-lived URLs. No
-                  ads, no analytics SDKs — and you can delete any meal or your
-                  entire account whenever you like.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Button href={routeHref("privacy")} variant="secondary">
-                    Read the Privacy Policy
-                  </Button>
-                  <Button
-                    href={routeHref("delete-account")}
-                    variant="ghost"
-                    className="text-slate-300 hover:bg-white/10 hover:text-white"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    Delete your account
-                  </Button>
-                </div>
+                <CardTitle>{title}</CardTitle>
+                <CardDescription className="mt-2 text-base text-slate-600">
+                  {text}
+                </CardDescription>
               </div>
-              <ul className="space-y-3">
-                {[
-                  "Private object storage, never public",
-                  "Short-lived presigned URLs only",
-                  "No ads or tracking SDKs",
-                  "One-tap meal & account deletion",
-                ].map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-center gap-3 rounded-xl bg-white/5 px-4 py-3 text-sm font-medium text-slate-200 ring-1 ring-white/10"
-                  >
-                    <Check className="h-4 w-4 shrink-0 text-emerald-400" strokeWidth={3} />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+            </li>
+          ))}
+        </ol>
       </section>
-
-      {/* Tech stack */}
-      <section id="tech" className="scroll-mt-24 border-y border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-          <SectionHeading
-            eyebrow="Tech stack"
-            title="One repo, three parts"
-            text="A full-stack TypeScript project — mobile app, background-job API, and this website."
-          />
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {STACK.map((item) => (
-              <Card key={item.title}>
-                <CardContent>
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
-                    <item.icon className="h-5 w-5" />
-                  </span>
-                  <CardTitle className="mt-4">{item.title}</CardTitle>
-                  <CardDescription className="mt-2">{item.text}</CardDescription>
-                </CardContent>
-              </Card>
-            ))}
+      <section className="bg-white">
+        <div
+          id="faq"
+          className="mx-auto grid max-w-7xl scroll-mt-20 gap-10 px-6 py-20 lg:grid-cols-2"
+        >
+          <div>
+            <h2 className="text-5xl font-semibold tracking-tight">
+              Common questions
+            </h2>
+            <Button
+              variant="ghost"
+              className="mt-4 px-0 text-emerald-700 hover:bg-transparent"
+              href={contactHref()}
+            >
+              Contact us <ArrowUpRight className="size-4" />
+            </Button>
           </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="scroll-mt-24">
-        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:py-24">
-          <SectionHeading
-            eyebrow="FAQ"
-            title="Questions, answered"
-            text="The short version of how NutriSnap works and how your data is handled."
-          />
-          <div className="mt-10 space-y-3">
-            {FAQS.map((faq) => (
-              <details
-                key={faq.q}
-                className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm open:shadow-md"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600 [&::-webkit-details-marker]:hidden">
-                  {faq.q}
-                  <ChevronDown className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+          <div className="divide-y divide-pine/15">
+            {questions.map(([question, answer]) => (
+              <details key={question} className="group py-5 first:pt-0">
+                <summary className="flex items-center justify-between gap-4 font-semibold">
+                  {question}
+                  <ChevronDown className="size-5 shrink-0 group-open:rotate-180" />
                 </summary>
-                <p className="mt-3 text-sm leading-relaxed text-slate-500">{faq.a}</p>
+                <p className="mt-3 leading-relaxed text-slate-600">{answer}</p>
               </details>
             ))}
+            <details id="tech" className="group scroll-mt-28 py-5">
+              <summary className="flex items-center justify-between font-semibold">
+                How is NutriSnap built?
+                <ChevronDown className="size-5 group-open:rotate-180" />
+              </summary>
+              <p className="mt-3 leading-relaxed text-slate-600">
+                The mobile app uses Expo and React Native. A Bun API and BullMQ
+                workers handle meal analysis using OpenAI, with PostgreSQL for
+                meal history. This site uses React and Vite.{" "}
+                <a className="underline" href={SITE.githubUrl}>
+                  Explore the code on GitHub
+                </a>
+                .
+              </p>
+            </details>
           </div>
         </div>
       </section>
-
-      {/* CTA */}
-      <section aria-label="Get started">
-        <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:pb-24">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-600 px-6 py-14 text-center sm:px-12">
-            <div
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.12)_1px,transparent_1px)] bg-[size:36px_36px] [mask-image:radial-gradient(ellipse_60%_80%_at_50%_50%,black,transparent)]"
-              aria-hidden="true"
-            />
-            <div className="relative">
-              <h2 className="mx-auto max-w-xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                Hungry for insight into your meals?
-              </h2>
-              <p className="mx-auto mt-3 max-w-lg text-emerald-50">
-                Explore the code, follow the roadmap, or get in touch —
-                NutriSnap is being built in the open.
-              </p>
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Button href={SITE.playStoreUrl} target="_blank" rel="noreferrer" variant="secondary" size="lg">
-                  <PlayStoreIcon className="h-6 w-6" />
-                  Get it on Google Play
-                </Button>
-                <Button
-                  href={contactHref("Hello NutriSnap")}
-                  variant="dark"
-                  size="lg"
-                  className="bg-slate-950 hover:bg-slate-800"
-                >
-                  Contact us
-                </Button>
-              </div>
-            </div>
-          </div>
+      <section className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8 px-6 py-16">
+        <div className="max-w-xl">
+          <h2 className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
+            <ShieldCheck />
+            Your photos and data
+          </h2>
+          <p className="mt-3 leading-relaxed text-slate-600">
+            Meal photos go to private storage for analysis. Read our{" "}
+            <a className="underline" href={routeHref("privacy")}>
+              privacy policy
+            </a>{" "}
+            or{" "}
+            <a className="underline" href={routeHref("delete-account")}>
+              request account deletion by email
+            </a>
+            .
+          </p>
         </div>
+        <Download />
       </section>
     </>
   );

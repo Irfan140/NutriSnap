@@ -13,20 +13,20 @@ const ERASED_ITEMS = [
 
 export default function DeleteAccountPage() {
   return (
-    <div className="border-b border-slate-200 bg-gradient-to-br from-red-700 to-rose-900">
+    <div className="border-b border-slate-200 bg-pine">
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
         <Badge variant="dark">{SITE.name}</Badge>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <h1 className="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
           Delete Your Account
         </h1>
-        <p className="mt-2 text-[15px] text-red-50">
+        <p className="mt-2 text-[15px] text-emerald-50">
           We&apos;re sorry to see you go. Here&apos;s how to remove your
           NutriSnap account and data.
         </p>
       </div>
       <div className="bg-slate-50">
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-none sm:p-8">
             <h2 className="mb-3 text-xl font-bold text-slate-900">
               Request deletion by email
             </h2>
@@ -77,7 +77,7 @@ export default function DeleteAccountPage() {
             </div>
           </section>
 
-          <section className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <section className="mt-5 flex items-start gap-3 rounded-3xl border border-amber-200 bg-amber-50 p-5">
             <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
             <p className="text-sm leading-relaxed text-amber-900">
               Deletion is permanent and cannot be undone. Incomplete uploads

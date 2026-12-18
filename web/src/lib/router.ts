@@ -58,9 +58,9 @@ export function useSiteRoute(): SiteRoute {
 export function navigateToSection(id: string): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   const scroll = () => {
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = document.getElementById(id);
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    target?.scrollIntoView({ behavior: "auto", block: "start" });
   };
   if (resolveRoute() !== "home") {
     window.location.hash = "#/";

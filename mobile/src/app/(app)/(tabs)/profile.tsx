@@ -15,11 +15,11 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import PrimaryButton from "@/src/components/PrimaryButton";
-import { H1, H3, Subtitle, Body, BodySemibold, Caption } from "@/src/components/Typography";
+import { H1, H3, Body, BodySemibold, Caption } from "@/src/components/Typography";
 import { authClient } from "@/src/lib/auth";
 import { useMealStats } from "@/src/hooks/useMealStats";
 import { isAuthExpired } from "@/src/lib/query-client";
-import { healthScoreColor, useTheme, radius } from "@/src/theme/index";
+import { healthScoreColor, useTheme, spacing, radius } from "@/src/theme/index";
 
 const SUPPORT_EMAIL = "irfanmehmud140@gmail.com";
 
@@ -42,14 +42,14 @@ function StatTile({ icon, tint, label, value }: StatTileProps) {
   const { colors } = useTheme();
   return (
     <View
-      style={[styles.statTile, { backgroundColor: colors.background }]}
+      style={[styles.statTile, { backgroundColor: `${tint}10` }]}
       accessibilityRole="text"
       accessibilityLabel={`${label}: ${value}`}
     >
       <View style={[styles.statIcon, { backgroundColor: `${tint}1F` }]}>
         <Ionicons name={icon} size={20} color={tint} />
       </View>
-      <BodySemibold style={{ fontSize: 20, marginTop: 8 }}>{value}</BodySemibold>
+      <BodySemibold style={{ fontSize: 22, lineHeight: 28, color: colors.textPrimary, marginTop: spacing.sm }}>{value}</BodySemibold>
       <Caption dim style={{ marginTop: 2 }}>
         {label}
       </Caption>
@@ -158,15 +158,14 @@ const Profile = () => {
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 88 }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 120 }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
           <H1>Profile</H1>
-          <Subtitle style={{ marginTop: 4 }}>Manage your account details</Subtitle>
         </View>
 
-        <View style={[styles.card, { backgroundColor: colors.surface }, cardShadow]}>
+        <View style={[styles.identity, { backgroundColor: colors.primaryMuted }]}>
           <View style={[styles.avatarRing, { backgroundColor: colors.primarySoft }]}>
             {avatarUri ? (
               <Image source={{ uri: avatarUri }} style={styles.avatar} />
@@ -182,24 +181,27 @@ const Profile = () => {
               </View>
             )}
           </View>
-          <H3 align="center" style={{ marginBottom: 4 }}>
-            {displayName}
-          </H3>
-          <Body align="center">{email}</Body>
-          {memberSince ? (
-            <View style={[styles.memberChip, { backgroundColor: colors.primarySoft }]}>
-              <Ionicons name="calendar-outline" size={13} color={colors.primaryDark} />
-              <Caption
-                style={{
-                  color: colors.primaryDark,
-                  marginLeft: 6,
-                  fontWeight: "600",
-                }}
-              >
-                {`Member since ${memberSince}`}
-              </Caption>
-            </View>
-          ) : null}
+          <View style={{ flex: 1 }}>
+            <H3 style={{ marginBottom: spacing.xs }}>
+              {displayName}
+            </H3>
+            <Body selectable>{email}</Body>
+            {memberSince ? (
+              <View style={[styles.memberChip, { backgroundColor: colors.primarySoft }]}>
+                <Ionicons name="calendar-outline" size={13} color={colors.primaryDark} />
+                <Caption
+                  style={{
+                    color: colors.primaryDark,
+                    flexShrink: 1,
+                    marginLeft: 6,
+                    fontWeight: "600",
+                  }}
+                >
+                  {`Member since ${memberSince}`}
+                </Caption>
+              </View>
+            ) : null}
+          </View>
         </View>
 
         {/* Stats */}
@@ -228,13 +230,13 @@ const Profile = () => {
                 />
                 <StatTile
                   icon="flame-outline"
-                  tint="#F97316"
+                  tint={colors.warning}
                   label="Day streak"
                   value={`${stats.currentStreak} ${stats.currentStreak === 1 ? "day" : "days"}`}
                 />
                 <StatTile
                   icon="trophy-outline"
-                  tint="#EAB308"
+                  tint={colors.accent}
                   label="Best streak"
                   value={`${stats.bestStreak} ${stats.bestStreak === 1 ? "day" : "days"}`}
                 />
@@ -354,17 +356,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 20,
   },
-  avatarRing: {
-    padding: 5,
-    borderRadius: radius.full,
-    marginBottom: 16,
+  identity: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius.xl,
+    marginBottom: spacing.lg,
   },
-  avatar: { width: 96, height: 96, borderRadius: radius.full },
+  avatarRing: { padding: spacing.xs, borderRadius: radius.full },
+  avatar: { width: 62, height: 62, borderRadius: radius.full },
   avatarFallback: {
     alignItems: "center",
     justifyContent: "center",
   },
   memberChip: {
+    alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
     borderRadius: radius.full,
@@ -385,8 +392,8 @@ const styles = StyleSheet.create({
   statTile: {
     width: "48%",
     borderRadius: radius.md,
-    padding: 14,
-    alignItems: "center",
+    padding: spacing.md,
+    alignItems: "flex-start",
     marginBottom: 12,
   },
   statIcon: {

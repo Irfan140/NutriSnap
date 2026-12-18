@@ -1,3 +1,4 @@
+import { Wordmark } from "@/src/components/Wordmark";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
@@ -295,12 +296,7 @@ export default function HomeScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <View
-            style={[styles.headerBadge, { backgroundColor: colors.primarySoft }]}
-          >
-            <Ionicons name="leaf" size={22} color={colors.primaryDark} />
-          </View>
-          <H1 style={{ flexShrink: 1 }}>NutriSnap</H1>
+          <Wordmark />
           {/* Account avatar — opens Settings */}
           <TouchableOpacity
             style={[
@@ -347,29 +343,37 @@ export default function HomeScreen() {
               accessibilityState={{ disabled: loading }}
               hitSlop={8}
             >
-              <Ionicons name="refresh" size={15} color="#FFFFFF" />
-              <Caption style={{ color: "#FFFFFF", marginLeft: 6 }}>
+              <Ionicons name="refresh" size={15} color={colors.onPhoto} />
+              <Caption style={{ color: colors.onPhoto, marginLeft: 6 }}>
                 Change photo
               </Caption>
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={[styles.capture, { backgroundColor: colors.surface }, cardShadow]}>
-            <View style={[styles.viewfinder, { backgroundColor: colors.primaryMuted }]}>
-              <Ionicons name="scan-outline" size={112} color={colors.primaryDark} />
-              <Ionicons
-                name="restaurant-outline"
-                size={42}
-                color={colors.textPrimary}
-                style={styles.utensils}
-              />
+          <View style={styles.capture}>
+            <View>
+              <H1>Scan your meal</H1>
+              <Body>Get an estimate of calories, macros and more.</Body>
             </View>
-            <H3 align="center">Scan your meal</H3>
-            <Body align="center" style={styles.tip}>
-              Fit the whole plate in the frame for a better estimate of calories and macros.
-            </Body>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Take a meal photo"
+              accessibilityHint="Opens the camera"
+              onPress={() => void openPicker(takePhoto)}
+              hitSlop={4}
+              style={[styles.viewfinder, cardShadow]}
+            >
+              <Image
+                source={require("../../../../assets/images/salmon.jpg")}
+                style={styles.sample}
+              />
+              {(["topLeft", "topRight", "bottomLeft", "bottomRight"] as const).map((corner) => (
+                <View key={corner} style={[styles.corner, styles[corner], { borderColor: colors.onPhoto }]} />
+              ))}
+            </TouchableOpacity>
             <PrimaryButton
-              icon="camera-outline"
+              icon="camera"
               label="Take a photo"
               onPress={() => void openPicker(takePhoto)}
               accessibilityHint="Opens the camera"
@@ -381,6 +385,7 @@ export default function HomeScreen() {
               onPress={() => void openPicker(pickImage)}
               accessibilityHint="Opens your photo library"
             />
+            <Caption align="center">For best results, fit the whole plate in the frame.</Caption>
           </View>
         )}
 
@@ -537,9 +542,8 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
-  content: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 },
+  content: { width: "100%", maxWidth: 560, alignSelf: "center", paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 },
   header: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginBottom: spacing.xl },
-  headerBadge: { padding: spacing.sm, borderRadius: radius.md },
   previewCard: { marginBottom: 16 },
   previewImage: {
     width: "100%",
@@ -557,16 +561,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
   },
-  capture: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md },
-  viewfinder: {
-    borderRadius: radius.lg,
-    alignItems: "center",
-    justifyContent: "center",
-    height: 180,
-    marginBottom: spacing.sm,
-  },
-  utensils: { position: "absolute" },
-  tip: { marginBottom: spacing.sm },
+  capture: { gap: spacing.lg },
+  viewfinder: { width: "100%", aspectRatio: 1.35, borderRadius: radius.xl },
+  sample: { width: "100%", height: "100%", borderRadius: radius.xl },
+  corner: { position: "absolute", width: 34, height: 34 },
+  topLeft: { top: spacing.lg, left: spacing.lg, borderLeftWidth: 3, borderTopWidth: 3, borderTopLeftRadius: radius.md },
+  topRight: { top: spacing.lg, right: spacing.lg, borderRightWidth: 3, borderTopWidth: 3, borderTopRightRadius: radius.md },
+  bottomLeft: { bottom: spacing.lg, left: spacing.lg, borderLeftWidth: 3, borderBottomWidth: 3, borderBottomLeftRadius: radius.md },
+  bottomRight: { bottom: spacing.lg, right: spacing.lg, borderRightWidth: 3, borderBottomWidth: 3, borderBottomRightRadius: radius.md },
   analyzeButton: { marginBottom: 8 },
   loadingCard: {
     alignItems: "center",
@@ -631,9 +633,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   avatarButton: {
-    position: "absolute",
-
-    right: 24,
+    marginLeft: "auto",
     width: 44,
     height: 44,
     borderRadius: radius.full,

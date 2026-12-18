@@ -1,3 +1,4 @@
+import { Wordmark } from "@/src/components/Wordmark";
 import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import * as Haptics from "expo-haptics";
@@ -59,7 +60,7 @@ export default function SettingsScreen() {
             </View>
             <View style={styles.sectionHeaderText}>
               <H3>Appearance</H3>
-              <Caption dim>Applies instantly, no restart needed</Caption>
+              <Caption dim>Choose how NutriSnap looks</Caption>
             </View>
           </View>
           <View style={styles.themeRow}>
@@ -68,6 +69,7 @@ export default function SettingsScreen() {
               return (
                 <TouchableOpacity
                   key={opt.value}
+                  hitSlop={4}
                   activeOpacity={0.7}
                   onPress={() => handleSelectTheme(opt.value)}
                   accessibilityRole="radio"
@@ -79,20 +81,20 @@ export default function SettingsScreen() {
                   style={[
                     styles.themeOption,
                     {
-                      backgroundColor: isActive ? colors.primary : colors.surfaceAlt,
+                      backgroundColor: isActive ? colors.primarySoft : colors.background,
                       borderColor: isActive ? colors.primary : colors.border,
                     },
                   ]}
                 >
                   <Ionicons
                     name={opt.icon}
-                    size={20}
-                    color={isActive ? colors.textInverse : colors.textSecondary}
+                    size={26}
+                    color={isActive ? colors.primaryDark : colors.textSecondary}
                   />
                   <Caption
                     style={{
                       marginTop: 6,
-                      color: isActive ? colors.textInverse : colors.textSecondary,
+                      color: isActive ? colors.primaryDark : colors.textSecondary,
                       fontWeight: isActive ? "700" : "500",
                     }}
                   >
@@ -103,7 +105,7 @@ export default function SettingsScreen() {
                       <Ionicons
                         name="checkmark-circle"
                         size={16}
-                        color={colors.textInverse}
+                        color={colors.primaryDark}
                       />
                     </View>
                   ) : null}
@@ -115,32 +117,8 @@ export default function SettingsScreen() {
 
         {/* App Info */}
         <View style={[styles.card, { backgroundColor: colors.surface }, cardShadow]}>
-          <View style={styles.sectionHeader}>
-            <View
-              style={[styles.sectionIcon, { backgroundColor: colors.accentSoft }]}
-            >
-              <Ionicons
-                name="information-circle-outline"
-                size={18}
-                color={colors.accent}
-              />
-            </View>
-            <View style={styles.sectionHeaderText}>
-              <H3>App Info</H3>
-              <Caption dim>Updates install automatically on restart</Caption>
-            </View>
-          </View>
-          <View style={[styles.infoRow, { borderBottomColor: colors.border }]}>
-            <View style={styles.infoLabel}>
-              <Ionicons
-                name="cube-outline"
-                size={18}
-                color={colors.textSecondary}
-              />
-              <Body style={{ marginLeft: 10 }}>App Name</Body>
-            </View>
-            <BodySemibold>NutriSnap</BodySemibold>
-          </View>
+          <Wordmark />
+          <Caption dim style={{ marginTop: 12 }}>Updates install automatically on restart</Caption>
           <View style={styles.infoRow}>
             <View style={styles.infoLabel}>
               <Ionicons
@@ -193,14 +171,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 16,
-    minHeight: 84,
+    minHeight: 100,
     borderRadius: radius.md,
     borderWidth: 1.5,
   },
   themeCheck: {
     position: "absolute",
-    top: 8,
-    right: 8,
+    top: 5,
+    right: 5,
   },
   infoRow: {
     flexDirection: "row",

@@ -17,14 +17,14 @@ import { authClient } from "@/src/lib/auth";
 import { useMealHistory } from "@/src/hooks/useMealHistory";
 import type { MealHistoryItem } from "@/src/lib/meals-api";
 import { isAuthExpired } from "@/src/lib/query-client";
-import { healthScoreColor, scoreLabel, useTheme } from "@/src/theme/index";
+import { healthScoreColor, scoreLabel, radius, spacing, useTheme } from "@/src/theme/index";
 
 function formatDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {
     return "";
   }
-  return date.toLocaleString();
+  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
 function HistoryRow({ item, onPress }: { item: MealHistoryItem; onPress: () => void }) {
@@ -41,6 +41,7 @@ function HistoryRow({ item, onPress }: { item: MealHistoryItem; onPress: () => v
   return (
     <TouchableOpacity
       style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }, cardShadow]}
+      hitSlop={4}
       activeOpacity={0.8}
       onPress={() => {
         void Haptics.selectionAsync();
@@ -64,7 +65,7 @@ function HistoryRow({ item, onPress }: { item: MealHistoryItem; onPress: () => v
         </View>
       )}
       <View style={styles.rowText}>
-        <BodySemibold numberOfLines={2}>
+        <BodySemibold color="textPrimary" numberOfLines={2}>
           {succeeded
             ? (item.summary ?? "Meal analysis")
             : failed
@@ -72,7 +73,7 @@ function HistoryRow({ item, onPress }: { item: MealHistoryItem; onPress: () => v
               : "Analyzing your meal…"}
         </BodySemibold>
         <Caption dim style={{ marginTop: 4 }}>
-          {formatDate(item.createdAt)}
+          {new Date(item.createdAt).toLocaleTimeString(undefined, { timeStyle: "short" })}
           {succeeded && item.healthScore !== null ? ` · ${scoreLabel(item.healthScore)}` : ""}
         </Caption>
       </View>
@@ -177,10 +178,10 @@ export default function HistoryScreen() {
         }
         ListHeaderComponent={
           <View style={styles.header}>
-            <H1>History</H1>
-            <Body align="center" style={{ marginTop: 6 }}>
-              Your past meal analyses
-            </Body>
+            <H1>Meal history</H1>
+            {history.data?.pages[0] && (
+              <Body>{history.data.pages[0].total} saved {history.data.pages[0].total === 1 ? "meal" : "meals"}</Body>
+            )}
           </View>
         }
         ListEmptyComponent={
@@ -236,9 +237,21 @@ export default function HistoryScreen() {
             </TouchableOpacity>
           ) : null
         }
-        renderItem={({ item }) => (
-          <HistoryRow item={item} onPress={() => openDetail(item.id)} />
-        )}
+        renderItem={({ item, index }) => {
+          const date = new Date(item.createdAt);
+          const previous = items[index - 1];
+          const startsDay = !previous || new Date(previous.createdAt).toDateString() !== date.toDateString();
+          return (
+            <View>
+              {startsDay && (
+                <BodySemibold style={{ marginBottom: spacing.sm, marginTop: spacing.sm }}>
+                  {date.toLocaleDateString(undefined, { dateStyle: "full" })}
+                </BodySemibold>
+              )}
+              <HistoryRow item={item} onPress={() => openDetail(item.id)} />
+            </View>
+          );
+        }}
       />
     </SafeAreaView>
   );
@@ -248,9 +261,9 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   centered: { flex: 1, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 },
-  header: { alignItems: "center", marginBottom: 20 },
+  header: { gap: spacing.xs, marginBottom: spacing.xl },
   stateCard: {
-    borderRadius: 16,
+    borderRadius: radius.lg,
     padding: 28,
     marginTop: 24,
     alignItems: "center",
@@ -264,18 +277,18 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 12,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: spacing.sm,
     marginBottom: 12,
   },
-  thumb: { width: 64, height: 64, borderRadius: 12 },
+  thumb: { width: 76, height: 84, borderRadius: radius.md },
   thumbFallback: { alignItems: "center", justifyContent: "center" },
   rowText: { flex: 1, marginHorizontal: 12 },
   scoreChip: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    minWidth: 40,
+    padding: spacing.sm,
+    borderRadius: radius.md,
     alignItems: "center",
     justifyContent: "center",
   },

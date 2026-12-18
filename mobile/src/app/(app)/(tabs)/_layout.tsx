@@ -1,12 +1,12 @@
-import AntDesign from "@expo/vector-icons/AntDesign";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 import * as Haptics from "expo-haptics";
 import React from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTheme } from "@/src/theme/index";
+import { useTheme, radius, spacing } from "@/src/theme/index";
 
 const Layout = () => {
-  const { colors, isDark } = useTheme();
+  const { colors, cardShadow } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
@@ -19,35 +19,28 @@ const Layout = () => {
       screenOptions={{
         headerShown: false,
         tabBarHideOnKeyboard: true,
-        tabBarActiveTintColor: colors.textInverse,
-        tabBarInactiveTintColor: isDark ? "#94A3B8" : colors.textMuted,
-        tabBarActiveBackgroundColor: colors.primary,
-        // The library paints the active background on its inner button as a
-        // square — these styles sit on the outer item and clip it into a
-        // floating rounded capsule. Icons are returned bare (no wrapper View)
-        // because wrappers prevent glyphs from painting in this slot.
+        tabBarActiveTintColor: colors.primaryDark,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarActiveBackgroundColor: colors.primarySoft,
+        tabBarLabelPosition: "below-icon",
         tabBarItemStyle: {
-          borderRadius: 999,
-          marginHorizontal: 6,
+          borderRadius: radius.lg,
           overflow: "hidden",
         },
         tabBarStyle: {
+          ...cardShadow,
           position: "absolute",
-          bottom: insets.bottom + 10,
-          left: 16,
-          right: 16,
+          bottom: insets.bottom + spacing.sm,
+          marginHorizontal: spacing.lg,
           backgroundColor: colors.surface,
-          borderWidth: 1,
           borderColor: colors.border,
-          borderRadius: 36,
-          elevation: 12,
-          shadowColor: isDark ? "#000" : colors.primaryDark,
-          shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: isDark ? 0.4 : 0.15,
-          shadowRadius: 16,
+          borderTopColor: colors.border,
+          borderWidth: 1,
+          borderRadius: radius.xl,
           height: 72,
-          paddingBottom: 10,
-          paddingTop: 8,
+          padding: spacing.sm,
+          paddingBottom: spacing.sm,
+          paddingTop: spacing.sm,
         },
         tabBarLabelStyle: {
           fontSize: 11,
@@ -62,7 +55,7 @@ const Layout = () => {
         options={{
           title: "Home",
           tabBarIcon: ({ color, size }) => (
-            <AntDesign name="home" color={color} size={size} />
+            <Ionicons name="scan-outline" color={color} size={size} />
           ),
         }}
       />
@@ -71,7 +64,7 @@ const Layout = () => {
         options={{
           title: "History",
           tabBarIcon: ({ color, size }) => (
-            <AntDesign name="clock-circle" color={color} size={size} />
+            <Ionicons name="time-outline" color={color} size={size} />
           ),
         }}
       />
@@ -80,7 +73,7 @@ const Layout = () => {
         options={{
           title: "Profile",
           tabBarIcon: ({ color, size }) => (
-            <AntDesign name="user" color={color} size={size} />
+            <Ionicons name="person-outline" color={color} size={size} />
           ),
         }}
       />

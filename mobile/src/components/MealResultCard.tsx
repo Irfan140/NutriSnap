@@ -3,9 +3,9 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { AnimatedCircularProgress } from "react-native-circular-progress";
 import Markdown, { MarkdownIt } from "react-native-markdown-display";
-import { Body, BodySemibold, Caption, H3 } from "@/src/components/Typography";
+import { Body, BodySemibold, Caption, H3, H1 } from "@/src/components/Typography";
 import type { NutritionData } from "@/src/lib/nutrition";
-import { healthScoreColor, radius, scoreLabel, useTheme } from "@/src/theme/index";
+import { healthScoreColor, spacing, radius, scoreLabel, useTheme } from "@/src/theme/index";
 
 interface MacroRowProps {
   colors: ReturnType<typeof useTheme>["colors"];
@@ -62,80 +62,70 @@ export default function MealResultCard({ nutrition, markdown }: MealResultCardPr
     <>
       {nutrition ? (
         <View style={[styles.summaryCard, { backgroundColor: colors.surface }, cardShadow]}>
-          <H3 style={{ marginBottom: 20 }}>Nutrition Summary</H3>
-
-          <View style={styles.scoreWrap}>
-            <AnimatedCircularProgress
-              size={150}
-              width={13}
-              fill={nutrition.healthScore}
-              tintColor={healthScoreColor(nutrition.healthScore, colors)}
-              backgroundColor={colors.border}
-              lineCap="round"
-            >
-              {(fill: number) => (
-                <View style={styles.scoreInner}>
-                  <BodySemibold
-                    style={{
-                      fontSize: 30,
-                      fontWeight: "800",
-                      color: colors.textPrimary,
-                    }}
-                  >
-                    {Math.round(fill)}
-                  </BodySemibold>
-                  <Caption dim>/ 100</Caption>
-                </View>
-              )}
-            </AnimatedCircularProgress>
-            <BodySemibold
-              style={{
-                marginTop: 14,
-                color: colors.primaryDark,
-              }}
-            >
-              {scoreLabel(nutrition.healthScore)}
-            </BodySemibold>
-            {nutrition.explanation !== "" ? (
-              <Body align="center" style={{ marginTop: 6, fontSize: 13.5 }}>
-                {nutrition.explanation}
-              </Body>
-            ) : null}
+          <View style={[styles.scoreWrap, { backgroundColor: colors.primaryMuted }]}>
+            <View style={styles.energy}>
+              <Caption>Estimated kcal</Caption>
+              <H1>{nutrition.calories}</H1>
+              <Caption>{scoreLabel(nutrition.healthScore)}</Caption>
+            </View>
+            <View style={styles.scoreInner}>
+              <AnimatedCircularProgress
+                size={108}
+                width={9}
+                fill={nutrition.healthScore}
+                tintColor={healthScoreColor(nutrition.healthScore, colors)}
+                backgroundColor={colors.border}
+                lineCap="round"
+              >
+                {(fill: number) => (
+                  <View style={styles.scoreInner}>
+                    <BodySemibold
+                      style={{
+                        fontSize: 28,
+                        lineHeight: 34,
+                        fontWeight: "800",
+                        color: colors.textPrimary,
+                      }}
+                    >
+                      {Math.round(fill)}
+                    </BodySemibold>
+                    <Caption>/ 100</Caption>
+                  </View>
+                )}
+              </AnimatedCircularProgress>
+              <BodySemibold color="primaryDark">Health score</BodySemibold>
+            </View>
           </View>
-
+          {nutrition.explanation !== "" && (
+            <Body style={{ marginBottom: spacing.lg }}>{nutrition.explanation}</Body>
+          )}
+          <H3>Nutrients</H3>
           <View style={styles.macroList}>
             <MacroRow
               colors={colors}
-              icon="flame"
-              tint="#F97316"
-              label="Calories"
-              value={`${nutrition.calories} kcal`}
-            />
-            <MacroRow
-              colors={colors}
               icon="fitness"
-              tint="#10B981"
+              tint={colors.primary}
               label="Protein"
               value={`${nutrition.protein} g`}
             />
             <MacroRow
               colors={colors}
               icon="pizza"
-              tint="#EAB308"
+              tint={colors.warning}
               label="Carbohydrates"
               value={`${nutrition.carbohydrates} g`}
             />
             <MacroRow
               colors={colors}
               icon="egg-outline"
-              tint="#EF4444"
+              tint={colors.accent}
               label="Fat"
               value={`${nutrition.fat} g`}
             />
             <MacroRow
               colors={colors}
               icon="leaf"
-              tint="#22C55E"
+              tint={colors.success}
               label="Fiber"
               value={`${nutrition.fiber} g`}
             />
@@ -191,10 +181,20 @@ export default function MealResultCard({ nutrition, markdown }: MealResultCardPr
 const styles = StyleSheet.create({
   summaryCard: {
     borderRadius: radius.xl,
-    padding: 24,
+    padding: spacing.lg,
     marginTop: 16,
   },
-  scoreWrap: { alignItems: "center", marginBottom: 24 },
+  scoreWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    flexWrap: "wrap",
+    gap: spacing.md,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
+  },
+  energy: { flexGrow: 1, flexBasis: 105, gap: spacing.xs },
   scoreInner: { alignItems: "center" },
   macroList: { marginBottom: 8 },
   macroRow: {
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   macroLabel: { flex: 1 },
-  macroValue: {},
+  macroValue: { fontVariant: ["tabular-nums"] },
   vitaminChips: { flexDirection: "row", flexWrap: "wrap" },
   vitaminChip: {
     flexDirection: "row",
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   },
   markdownCard: {
     borderRadius: radius.xl,
-    padding: 24,
+    padding: spacing.lg,
     marginTop: 16,
   },
 });

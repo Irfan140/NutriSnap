@@ -12,54 +12,56 @@ type ThemeMode = "system" | "light" | "dark";
 // ================================================================
 
 export const lightColors = {
-  primary: "#10B981" as string,
-  action: "#047857" as string,
-  primaryDark: "#059669" as string,
-  primarySoft: "#D1FAE5" as string,
-  primaryMuted: "#ECFDF5" as string,
-  accent: "#6366F1" as string,
-  accentSoft: "#EEF2FF" as string,
-  background: "#F8FAFC" as string,
+  onPhoto: "#FFFFFF" as string,
+  primary: "#197051" as string,
+  action: "#103F32" as string,
+  primaryDark: "#156247" as string,
+  primarySoft: "#DDF2CE" as string,
+  primaryMuted: "#E6F3DE" as string,
+  accent: "#7955A8" as string,
+  accentSoft: "#F1EAFB" as string,
+  background: "#F6F7F0" as string,
   surface: "#FFFFFF" as string,
-  surfaceAlt: "#F1F5F9" as string,
-  textPrimary: "#0F172A" as string,
-  textSecondary: "#475569" as string,
-  textMuted: "#94A3B8" as string,
+  surfaceAlt: "#EBEEE5" as string,
+  textPrimary: "#142E25" as string,
+  textSecondary: "#42594E" as string,
+  textMuted: "#607369" as string,
   textInverse: "#FFFFFF" as string,
-  border: "#E2E8F0" as string,
-  borderLight: "#F1F5F9" as string,
-  inputBg: "#F1F5F9" as string,
-  danger: "#EF4444" as string,
+  border: "#DCE4D9" as string,
+  borderLight: "#EBEEE5" as string,
+  inputBg: "#EBEEE5" as string,
+  danger: "#C64439" as string,
   dangerDark: "#DC2626" as string,
   dangerSoft: "#FEF2F2" as string,
-  success: "#10B981" as string,
-  warning: "#F59E0B" as string,
+  success: "#197051" as string,
+  warning: "#A65C10" as string,
 };
 
 export type AppColors = typeof lightColors;
 
 export const darkColors: AppColors = {
-  primary: "#34D399",
-  action: "#34D399",
-  primaryDark: "#10B981",
-  primarySoft: "#064E3B",
-  primaryMuted: "#022C22",
-  accent: "#818CF8",
-  accentSoft: "#1E1B4B",
-  background: "#0B1120",
-  surface: "#1E293B",
-  surfaceAlt: "#1A2332",
-  textPrimary: "#F1F5F9",
-  textSecondary: "#94A3B8",
-  textMuted: "#64748B",
-  textInverse: "#0F172A",
-  border: "#334155",
-  borderLight: "#1E293B",
-  inputBg: "#1E293B",
+  onPhoto: "#FFFFFF",
+  primary: "#C3F86B",
+  action: "#C3F86B",
+  primaryDark: "#80E4AF",
+  primarySoft: "#294632",
+  primaryMuted: "#223B2E",
+  accent: "#CEB3FA",
+  accentSoft: "#382C46",
+  background: "#101B16",
+  surface: "#1B2A23",
+  surfaceAlt: "#24372C",
+  textPrimary: "#F5F9EC",
+  textSecondary: "#C2D1C5",
+  textMuted: "#9BB1A2",
+  textInverse: "#142E25",
+  border: "#354A3D",
+  borderLight: "#1B2A23",
+  inputBg: "#1B2A23",
   danger: "#F87171",
-  dangerDark: "#EF4444",
+  dangerDark: "#C64439",
   dangerSoft: "#1C1216",
-  success: "#34D399",
+  success: "#C3F86B",
   warning: "#FBBF24",
 };
 
@@ -68,7 +70,7 @@ export const darkColors: AppColors = {
 // ================================================================
 
 export const typography = {
-  heading1: { fontSize: 30, fontWeight: "800" as const, lineHeight: 36, letterSpacing: -0.5 },
+  heading1: { fontSize: 34, fontWeight: "800" as const, lineHeight: 41, letterSpacing: -1.2 },
   heading2: { fontSize: 24, fontWeight: "800" as const, lineHeight: 30, letterSpacing: -0.3 },
   heading3: { fontSize: 19, fontWeight: "700" as const, lineHeight: 24, letterSpacing: -0.2 },
   subtitle: { fontSize: 15, fontWeight: "500" as const, lineHeight: 21, letterSpacing: 0 },
@@ -78,8 +80,8 @@ export const typography = {
   caption: { fontSize: 12, fontWeight: "500" as const, lineHeight: 16, letterSpacing: 0.2 },
   captionBold: { fontSize: 12, fontWeight: "700" as const, lineHeight: 16, letterSpacing: 0.2 },
   button: { fontSize: 16, fontWeight: "700" as const, lineHeight: 20, letterSpacing: 0.3 },
-  brand: { fontSize: 20, fontWeight: "800" as const, lineHeight: 24, letterSpacing: 0.5 },
-  score: { fontSize: 30, fontWeight: "800" as const, lineHeight: 36, letterSpacing: -0.5 },
+  brand: { fontSize: 22, fontWeight: "800" as const, lineHeight: 28, letterSpacing: -0.8 },
+  score: { fontSize: 30, fontWeight: "800" as const, lineHeight: 41, letterSpacing: -1.2 },
 } as const;
 
 export type TypographyPreset = keyof typeof typography;
@@ -96,7 +98,7 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48
 // ================================================================
 
 export const cardShadowLight = {
-  shadowColor: "#0F172A", shadowOffset: { width: 0, height: 2 },
+  shadowColor: "#142E25", shadowOffset: { width: 0, height: 2 },
   shadowOpacity: 0.06, shadowRadius: 12, elevation: 2,
 } as const;
 
@@ -106,13 +108,13 @@ export const cardShadowDark = {
 } as const;
 
 export const buttonShadowLight = {
-  shadowColor: "#059669", shadowOffset: { width: 0, height: 8 },
-  shadowOpacity: 0.25, shadowRadius: 16, elevation: 4,
+  shadowColor: "#156247", shadowOffset: { width: 0, height: 8 },
+  shadowOpacity: 0.14, shadowRadius: 16, elevation: 4,
 } as const;
 
 export const buttonShadowDark = {
-  shadowColor: "#10B981", shadowOffset: { width: 0, height: 6 },
-  shadowOpacity: 0.35, shadowRadius: 14, elevation: 5,
+  shadowColor: "#80E4AF", shadowOffset: { width: 0, height: 6 },
+  shadowOpacity: 0.08, shadowRadius: 14, elevation: 5,
 } as const;
 
 // ================================================================

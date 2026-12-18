@@ -29,9 +29,9 @@ const plugins: ExpoConfig['plugins'] = [
       image: './assets/images/splash-icon.png',
       imageWidth: 200,
       resizeMode: 'contain',
-      backgroundColor: '#ffffff',
+      backgroundColor: '#103F32',
       dark: {
-        backgroundColor: '#000000',
+        backgroundColor: '#103F32',
       },
     },
   ],
@@ -72,9 +72,8 @@ const config: ExpoConfig = {
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      backgroundColor: '#103F32',
       foregroundImage: './assets/images/android-icon-foreground.png',
-      backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,

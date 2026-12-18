@@ -1,3 +1,4 @@
+import { Wordmark } from "@/src/components/Wordmark";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import {
@@ -115,12 +116,7 @@ export default function SignInScreen() {
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.brand}>
-          <View style={[styles.brandBadge, { backgroundColor: colors.primarySoft }]}>
-            <Ionicons name="leaf" size={22} color={colors.primaryDark} />
-          </View>
-          <BodySemibold color="textPrimary" style={styles.wordmark}>NutriSnap</BodySemibold>
-        </View>
+        <Wordmark />
 
         <View style={[styles.hero, cardShadow]}>
           <Image
@@ -138,9 +134,9 @@ export default function SignInScreen() {
           </View>
         </View>
 
-        <H1 align="center">What’s on your plate?</H1>
-        <Subtitle align="center" style={styles.subtitle}>
-          Take a photo to estimate calories, protein, carbs and fat in your meal.
+        <H1>Know your meal.{"\n"}<H1 color="primaryDark">One snap at a time.</H1></H1>
+        <Subtitle style={styles.subtitle}>
+          Get a calorie estimate, a macro breakdown and practical tips for your next meal.
         </Subtitle>
         {sessionError && (
           <Caption accessibilityRole="alert" align="center" style={[styles.warning, { color: colors.textPrimary }]}>
@@ -166,20 +162,8 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     padding: spacing.xl,
   },
-  brand: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.sm,
-    marginBottom: spacing.xl,
-  },
-  brandBadge: {
-    padding: spacing.sm,
-    borderRadius: radius.md,
-  },
-  wordmark: { fontSize: 20, lineHeight: 26, fontWeight: "800" },
-  hero: { marginBottom: spacing.xxl, borderRadius: radius.xl },
-  photo: { width: "100%", aspectRatio: 1.4, borderRadius: radius.xl },
+  hero: { marginTop: spacing.xl, marginBottom: spacing.xxl, borderRadius: radius.xl },
+  photo: { width: "100%", aspectRatio: 1.13, borderRadius: radius.xl },
   result: {
     flexDirection: "row",
     alignItems: "center",

@@ -73,8 +73,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderRadius: radius.md,
-    height: 52,
+    borderRadius: radius.full,
+    minHeight: 56,
     paddingHorizontal: 24,
   },
   label: {

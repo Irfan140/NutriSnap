@@ -13,7 +13,7 @@ NutriSnap is a full-stack AI meal analyzer. Users authenticate with Better Auth 
 | Mobile app | `mobile/` | Expo SDK 55 + React Native 0.83 + React 19 | `mobile/src/app/_layout.tsx` (expo-router) |
 | Backend API | `server/` | Bun + Express 4 | `server/src/index.ts` → `server/src/app.ts` (+ `server/src/workers/meal-analysis.workers.ts` for jobs) |
 | Marketing site + legal | `web/` | React 19 + TS + Vite 8 + Tailwind v4 | `web/src/main.tsx` → `web/src/App.tsx` (hash-routed: home / privacy / delete-account) |
-| Shared assets | `assets/` | PNG | `banner.png`, `architecture.png` (README) |
+| Shared assets | `.github/assets/` | PNG | `banner.png`, `architecture.png` (README) |
 
 High-level flow: `mobile` (Better Auth session token → `Authorization: Bearer`) → `POST /api/uploads/presign` (gets short-lived R2 PUT URL) → mobile uploads JPEG straight to private R2 → `POST /api/aifood` (`{imageKey}`, returns `202 {analysisId}`) → BullMQ worker downloads from R2 → LangChain `ChatOpenAI` → Zod validates model JSON → persists `MealAnalysis` row → mobile polls `GET /api/aifood/:id` until `SUCCEEDED` and renders the formatted `message` (` ```json ` block + Markdown).
 
@@ -73,7 +73,7 @@ NutriSnap/
 │   ├── index.html          # Title/meta/fonts entry
 │   ├── public/             # favicon.svg and salmon.jpg (homepage meal preview)
 │   └── vite.config.ts      # react + tailwindcss plugins
-├── assets/                 # Repo-level images for README/architecture
+├── .github/assets/         # Repo-level images for README/architecture
 ├── docker-compose.yml      # Dev: self-contained Postgres + Redis
 ├── docker-compose.prod.yml # Prod (VPS): api + worker + one-shot migrate + Postgres/Redis, all in Docker (named volumes)
 ├── skills-lock.json        # Committed — pins agent skills versions

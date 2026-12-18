@@ -32,7 +32,7 @@ import {
   parseNutritionData,
   type NutritionData,
 } from "@/src/lib/nutrition";
-import { useTheme, radius } from "@/src/theme/index";
+import { useTheme, radius, spacing } from "@/src/theme/index";
 import { useAnalyzeMeal } from "@/src/hooks/useAnalyzeMeal";
 import { UserFacingError } from "@/src/lib/meals-api";
 import { authClient } from "@/src/lib/auth";
@@ -44,39 +44,8 @@ const LOADING_MESSAGES = [
   "Plating up your results…",
 ];
 
-interface HowToStepProps {
-  colors: ReturnType<typeof useTheme>["colors"];
-  icon: keyof typeof Ionicons.glyphMap;
-  tint: string;
-  title: string;
-  description: string;
-  isLast?: boolean;
-}
-
-function HowToStep({ colors, icon, tint, title, description, isLast = false }: HowToStepProps) {
-  return (
-    <View
-      style={[
-        styles.howToRow,
-        !isLast && {
-          borderBottomColor: colors.border,
-          borderBottomWidth: StyleSheet.hairlineWidth,
-        },
-      ]}
-    >
-      <View style={[styles.howToIcon, { backgroundColor: `${tint}1F` }]}>
-        <Ionicons name={icon} size={18} color={tint} />
-      </View>
-      <View style={styles.howToText}>
-        <BodySemibold>{title}</BodySemibold>
-        <Caption dim>{description}</Caption>
-      </View>
-    </View>
-  );
-}
-
 export default function HomeScreen() {
-  const { colors, cardShadow, buttonShadow, isDark } = useTheme();
+  const { colors, cardShadow, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const { data: session } = authClient.useSession();
   const user = session?.user;
@@ -236,11 +205,21 @@ export default function HomeScreen() {
     }
   };
 
+  const openPicker = async (picker: () => Promise<void>) => {
+    if (loading) return;
+    void Haptics.selectionAsync();
+    try {
+      await picker();
+    } catch {
+      Alert.alert("Couldn’t open photos", "Check camera and photo permissions, then try again.");
+    }
+  };
+
   const showSourceChooser = () => {
     if (loading) return;
     Alert.alert("Add meal photo", "Take a fresh photo or choose one from your gallery.", [
-      { text: "Take photo", onPress: () => void takePhoto() },
-      { text: "Choose from gallery", onPress: () => void pickImage() },
+      { text: "Take photo", onPress: () => void openPicker(takePhoto) },
+      { text: "Choose from gallery", onPress: () => void openPicker(pickImage) },
       { text: "Cancel", style: "cancel" },
     ]);
   };
@@ -317,17 +296,32 @@ export default function HomeScreen() {
       >
         <View style={styles.header}>
           <View
-            style={[
-              styles.headerBadge,
-              { backgroundColor: colors.primary },
-            ]}
+            style={[styles.headerBadge, { backgroundColor: colors.primarySoft }]}
           >
-            <Ionicons name="leaf" size={22} color={colors.textInverse} />
+            <Ionicons name="leaf" size={22} color={colors.primaryDark} />
           </View>
-          <H1>NutriSnap</H1>
-          <Body align="center" style={{ marginTop: 6 }}>
-            Snap a meal and get instant nutrition insights
-          </Body>
+          <H1 style={{ flexShrink: 1 }}>NutriSnap</H1>
+          {/* Account avatar — opens Settings */}
+          <TouchableOpacity
+            style={[
+              styles.avatarButton,
+              { backgroundColor: avatarUri ? "transparent" : colors.primarySoft, borderColor: colors.border },
+            ]}
+            activeOpacity={0.75}
+            onPress={openSettings}
+            accessibilityRole="button"
+            accessibilityLabel="Open settings"
+            accessibilityHint="Opens theme and app info settings"
+            hitSlop={8}
+          >
+            {avatarUri ? (
+              <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
+            ) : (
+              <BodySemibold style={{ color: colors.primaryDark, fontSize: 15 }}>
+                {avatarInitials}
+              </BodySemibold>
+            )}
+          </TouchableOpacity>
         </View>
 
         {selectedImage ? (
@@ -360,38 +354,32 @@ export default function HomeScreen() {
             </TouchableOpacity>
           </View>
         ) : (
-          <View
-            style={[
-              styles.howToCard,
-              { backgroundColor: colors.surface },
-              cardShadow,
-            ]}
-          >
-            <H3 style={{ marginBottom: 4 }}>How it works</H3>
-            <Caption dim style={{ marginBottom: 8 }}>
-              Get nutrition insights in three quick steps
-            </Caption>
-            <HowToStep
-              colors={colors}
+          <View style={[styles.capture, { backgroundColor: colors.surface }, cardShadow]}>
+            <View style={[styles.viewfinder, { backgroundColor: colors.primaryMuted }]}>
+              <Ionicons name="scan-outline" size={112} color={colors.primaryDark} />
+              <Ionicons
+                name="restaurant-outline"
+                size={42}
+                color={colors.textPrimary}
+                style={styles.utensils}
+              />
+            </View>
+            <H3 align="center">Scan your meal</H3>
+            <Body align="center" style={styles.tip}>
+              Fit the whole plate in the frame for a better estimate of calories and macros.
+            </Body>
+            <PrimaryButton
               icon="camera-outline"
-              tint="#0EA5E9"
-              title="Add a meal photo"
-              description="Tap the camera button below to snap a photo or pick one from your gallery"
+              label="Take a photo"
+              onPress={() => void openPicker(takePhoto)}
+              accessibilityHint="Opens the camera"
             />
-            <HowToStep
-              colors={colors}
-              icon="sparkles-outline"
-              tint="#8B5CF6"
-              title="Analyze it"
-              description="Tap Analyze meal and let the AI do the rest"
-            />
-            <HowToStep
-              colors={colors}
-              icon="nutrition-outline"
-              tint="#10B981"
-              title="See your results"
-              description="Calories, macros, vitamins and a health score"
-              isLast
+            <PrimaryButton
+              variant="secondary"
+              icon="images-outline"
+              label="Choose from gallery"
+              onPress={() => void openPicker(pickImage)}
+              accessibilityHint="Opens your photo library"
             />
           </View>
         )}
@@ -543,51 +531,6 @@ export default function HomeScreen() {
           </TouchableOpacity>
         ) : null}
       </ScrollView>
-
-      {/* Account avatar — opens Settings */}
-      <TouchableOpacity
-        style={[
-          styles.avatarButton,
-          { backgroundColor: avatarUri ? "transparent" : colors.primarySoft, borderColor: colors.border },
-        ]}
-        activeOpacity={0.75}
-        onPress={openSettings}
-        accessibilityRole="button"
-        accessibilityLabel="Open settings"
-        accessibilityHint="Opens theme and app info settings"
-        hitSlop={8}
-      >
-        {avatarUri ? (
-          <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
-        ) : (
-          <BodySemibold style={{ color: colors.primaryDark, fontSize: 15 }}>
-            {avatarInitials}
-          </BodySemibold>
-        )}
-      </TouchableOpacity>
-
-      {/* Photo picker FAB — floats above the tab bar */}
-      <TouchableOpacity
-        style={[
-          styles.fab,
-          {
-            backgroundColor: colors.primary,
-            bottom: insets.bottom + 104,
-            opacity: loading ? 0.6 : 1,
-          },
-          buttonShadow,
-        ]}
-        onPress={showSourceChooser}
-        disabled={loading}
-        activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel={selectedImage ? "Change photo" : "Add meal photo"}
-        accessibilityHint="Lets you take a fresh photo or pick one from your gallery"
-        accessibilityState={{ disabled: loading }}
-        hitSlop={4}
-      >
-        <Ionicons name="camera" size={26} color={colors.textInverse} />
-      </TouchableOpacity>
     </SafeAreaView>
   );
 }
@@ -595,20 +538,8 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 },
-  header: { alignItems: "center", marginBottom: 24 },
-  headerBadge: {
-    width: 52,
-    height: 52,
-    borderRadius: radius.lg,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
-    shadowColor: "#059669",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 14,
-    elevation: 5,
-  },
+  header: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginBottom: spacing.xl },
+  headerBadge: { padding: spacing.sm, borderRadius: radius.md },
   previewCard: { marginBottom: 16 },
   previewImage: {
     width: "100%",
@@ -626,28 +557,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
   },
-  howToCard: {
-    borderRadius: radius.xl,
-    padding: 24,
-    marginBottom: 16,
-  },
-  howToRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 12,
-  },
-  howToIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.sm,
+  capture: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md },
+  viewfinder: {
+    borderRadius: radius.lg,
     alignItems: "center",
     justifyContent: "center",
-    marginRight: 14,
+    height: 180,
+    marginBottom: spacing.sm,
   },
-  howToText: {
-    flex: 1,
-    gap: 2,
-  },
+  utensils: { position: "absolute" },
+  tip: { marginBottom: spacing.sm },
   analyzeButton: { marginBottom: 8 },
   loadingCard: {
     alignItems: "center",
@@ -713,7 +632,7 @@ const styles = StyleSheet.create({
   },
   avatarButton: {
     position: "absolute",
-    top: 60,
+
     right: 24,
     width: 44,
     height: 44,
@@ -724,13 +643,4 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   avatarImage: { width: "100%", height: "100%" },
-  fab: {
-    position: "absolute",
-    right: 20,
-    width: 60,
-    height: 60,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-  },
 });

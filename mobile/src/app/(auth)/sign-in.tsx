@@ -8,19 +8,22 @@ import {
   statusCodes,
 } from "@react-native-google-signin/google-signin";
 import React, { useCallback, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { Image } from "expo-image";
+import { Alert, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import GoogleSignInButton from "@/src/components/GoogleSignInButton";
 import { H1, Subtitle, BodySemibold, Caption } from "@/src/components/Typography";
 import { authClient } from "@/src/lib/auth";
 import { env } from "@/src/config/env";
 import { SERVER_URL } from "@/src/lib/server-url";
-import { useTheme, radius } from "@/src/theme/index";
+import { useTheme, radius, spacing } from "@/src/theme/index";
 
 /** Native Google SDK is configured once, up-front (id-token only flow). */
 const WEB_CLIENT_ID = env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
-if (WEB_CLIENT_ID) {
-  GoogleSignin.configure({ webClientId: WEB_CLIENT_ID });
+const iosClientId = env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME?.split(".").reverse().join(".");
+const needsIosClient = Platform.OS === "ios" && !iosClientId;
+if (WEB_CLIENT_ID && !needsIosClient) {
+  GoogleSignin.configure({ webClientId: WEB_CLIENT_ID, iosClientId });
 }
 
 /** Maps a thrown native Google SDK error to user-facing copy. */
@@ -38,13 +41,17 @@ function googleFailureMessage(err: unknown): string {
 
 export default function SignInScreen() {
   const { colors, cardShadow } = useTheme();
-  const { refetch: refreshSession } = authClient.useSession();
+  const { refetch: refreshSession, error: sessionError } = authClient.useSession();
   const [signingIn, setSigningIn] = useState(false);
 
   const handleGoogleSignIn = useCallback(async () => {
     if (signingIn) return;
     void Haptics.selectionAsync();
 
+    if (needsIosClient) {
+      Alert.alert("Setup required", "Set EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME and rebuild the iOS app.");
+      return;
+    }
     if (!WEB_CLIENT_ID) {
       Alert.alert(
         "Setup required",
@@ -61,6 +68,7 @@ export default function SignInScreen() {
     }
 
     setSigningIn(true);
+    let contactingServer = false;
     try {
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
       const response = await GoogleSignin.signIn();
@@ -81,6 +89,7 @@ export default function SignInScreen() {
         return;
       }
 
+      contactingServer = true;
       const res = await authClient.signIn.social({
         provider: "google",
         idToken: { token: idToken },
@@ -92,8 +101,12 @@ export default function SignInScreen() {
       // Refresh the session observed by the route guards after the cookie is stored.
       await refreshSession();
     } catch (err) {
-      console.error(JSON.stringify(err, null, 2));
-      Alert.alert("Sign In Failed", googleFailureMessage(err));
+      Alert.alert(
+        "Sign In Failed",
+        contactingServer
+          ? "Could not connect to NutriSnap. Check your connection and try again."
+          : googleFailureMessage(err),
+      );
     } finally {
       setSigningIn(false);
     }
@@ -101,28 +114,44 @@ export default function SignInScreen() {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.brand}>
-          <View style={[styles.brandBadge, { backgroundColor: colors.primary }]}>
-            <Ionicons name="leaf" size={26} color={colors.textInverse} />
+          <View style={[styles.brandBadge, { backgroundColor: colors.primarySoft }]}>
+            <Ionicons name="leaf" size={22} color={colors.primaryDark} />
           </View>
-          <BodySemibold style={{ color: colors.primary, fontSize: 18, letterSpacing: 0.5 }}>
-            NutriSnap
-          </BodySemibold>
+          <BodySemibold color="textPrimary" style={styles.wordmark}>NutriSnap</BodySemibold>
         </View>
 
-        <H1 align="center">Welcome back</H1>
+        <View style={[styles.hero, cardShadow]}>
+          <Image
+            source={require("../../../assets/images/salmon.jpg")}
+            style={styles.photo}
+            accessibilityLabel="Salmon with vegetables"
+          />
+          <View style={[styles.result, { backgroundColor: colors.surface }]}>
+            <Ionicons name="scan-outline" size={24} color={colors.primaryDark} />
+            <View style={styles.meal}>
+              <Caption>Example analysis</Caption>
+              <BodySemibold color="textPrimary">Salmon & veggies</BodySemibold>
+            </View>
+            <BodySemibold color="textPrimary">520 kcal</BodySemibold>
+          </View>
+        </View>
+
+        <H1 align="center">What’s on your plate?</H1>
         <Subtitle align="center" style={styles.subtitle}>
-          Sign in to keep tracking your meals
+          Take a photo to estimate calories, protein, carbs and fat in your meal.
         </Subtitle>
-
-        <View style={[styles.card, { backgroundColor: colors.surface }, cardShadow]}>
-          <GoogleSignInButton onPress={() => void handleGoogleSignIn()} loading={signingIn} />
-          <Caption dim align="center" style={{ marginTop: 16 }}>
-            Continue with your Google account. Your email stays private.
+        {sessionError && (
+          <Caption accessibilityRole="alert" align="center" style={[styles.warning, { color: colors.textPrimary }]}>
+            Couldn’t check your session. Check your connection and try signing in again.
           </Caption>
-        </View>
-      </View>
+        )}
+        <GoogleSignInButton onPress={() => void handleGoogleSignIn()} loading={signingIn} />
+        <Caption align="center" style={styles.note}>
+          Sign in to save your meals and revisit past results.
+        </Caption>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -130,25 +159,39 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: "center",
-    paddingHorizontal: 24,
-    paddingVertical: 40,
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 480,
+    padding: spacing.xl,
   },
-  brand: { alignItems: "center", marginBottom: 32 },
-  brandBadge: {
-    width: 60,
-    height: 60,
-    borderRadius: radius.lg,
+  brand: {
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 12,
-    shadowColor: "#059669",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 14,
-    elevation: 5,
+    gap: spacing.sm,
+    marginBottom: spacing.xl,
   },
-  subtitle: { marginTop: 8, marginBottom: 28 },
-  card: { borderRadius: radius.lg, padding: 24 },
+  brandBadge: {
+    padding: spacing.sm,
+    borderRadius: radius.md,
+  },
+  wordmark: { fontSize: 20, lineHeight: 26, fontWeight: "800" },
+  hero: { marginBottom: spacing.xxl, borderRadius: radius.xl },
+  photo: { width: "100%", aspectRatio: 1.4, borderRadius: radius.xl },
+  result: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: spacing.md,
+    marginHorizontal: spacing.md,
+    marginTop: -spacing.xxxl,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+  },
+  meal: { flexGrow: 1, flexShrink: 1 },
+  subtitle: { marginTop: spacing.sm, marginBottom: spacing.xxl },
+  warning: { marginBottom: spacing.md },
+  note: { marginTop: spacing.lg },
 });

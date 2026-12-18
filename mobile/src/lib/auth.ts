@@ -11,6 +11,8 @@ import { AUTH_URL } from "@/src/lib/server-url";
  */
 export const authClient = createAuthClient({
   baseURL: AUTH_URL,
+  // Bound the initial session check when the API is unreachable.
+  fetchOptions: { timeout: 15_000 },
   // Ignore app focus events when revalidating the session (Better Auth
   // refetches on every foreground by default). Opening the native
   // camera/gallery picker backgrounds the app, and on return the forced

@@ -8,8 +8,7 @@ import {
   type ReturnKeyTypeOptions,
   type TextInputProps,
 } from "react-native";
-import { useTheme } from "@/src/theme/index";
-import { radius } from "@/src/theme/index";
+import { useTheme, radius } from "@/src/theme/index";
 import { Typography, Caption } from "@/src/components/Typography";
 
 interface FormInputProps {
@@ -49,7 +48,7 @@ export default function FormInput({
   editable = true,
   onSubmitEditing,
 }: FormInputProps) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
 
   const inputBg = focused ? colors.surface : colors.inputBg;

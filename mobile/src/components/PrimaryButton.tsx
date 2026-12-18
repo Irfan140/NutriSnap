@@ -8,7 +8,7 @@ import {
 import { useTheme, radius } from "@/src/theme/index";
 import { Typography } from "@/src/components/Typography";
 
-type Variant = "primary" | "danger" | "outline";
+type Variant = "primary" | "secondary" | "danger" | "outline";
 
 interface PrimaryButtonProps {
   label: string;
@@ -31,17 +31,19 @@ export default function PrimaryButton({
   style,
   accessibilityHint,
 }: PrimaryButtonProps) {
-  const { colors, buttonShadow, isDark } = useTheme();
+  const { colors, buttonShadow } = useTheme();
   const isDisabled = disabled || loading;
 
   const bgMap: Record<Variant, string> = {
-    primary: colors.primary,
+    primary: colors.action,
+    secondary: colors.primaryMuted,
     danger: colors.danger,
     outline: "transparent",
   };
 
   const fgMap: Record<Variant, string> = {
     primary: colors.textInverse,
+    secondary: colors.textPrimary,
     danger: colors.textInverse,
     outline: colors.danger,
   };
@@ -54,6 +56,7 @@ export default function PrimaryButton({
     <TouchableOpacity
       onPress={onPress}
       disabled={isDisabled}
+      hitSlop={4}
       activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -66,7 +69,7 @@ export default function PrimaryButton({
           borderColor: isOutline ? colors.danger : "transparent",
           opacity: isDisabled ? 0.55 : 1,
         },
-        !isOutline && buttonShadow,
+        !isOutline && variant !== "secondary" && buttonShadow,
         isOutline && { borderWidth: 1.5 },
         style,
       ]}
@@ -89,7 +92,7 @@ export default function PrimaryButton({
 
 const styles = StyleSheet.create({
   base: {
-    height: 54,
+    minHeight: 54,
     borderRadius: radius.md,
     flexDirection: "row",
     alignItems: "center",

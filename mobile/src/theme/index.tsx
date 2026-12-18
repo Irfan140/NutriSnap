@@ -1,5 +1,5 @@
-﻿import { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
-import { useColorScheme, type ColorSchemeName } from "react-native";
+import { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
+import { useColorScheme } from "react-native";
 import * as SystemUI from "expo-system-ui";
 import { StatusBar } from "expo-status-bar";
 import * as SecureStore from "expo-secure-store";
@@ -13,6 +13,7 @@ type ThemeMode = "system" | "light" | "dark";
 
 export const lightColors = {
   primary: "#10B981" as string,
+  action: "#047857" as string,
   primaryDark: "#059669" as string,
   primarySoft: "#D1FAE5" as string,
   primaryMuted: "#ECFDF5" as string,
@@ -39,6 +40,7 @@ export type AppColors = typeof lightColors;
 
 export const darkColors: AppColors = {
   primary: "#34D399",
+  action: "#34D399",
   primaryDark: "#10B981",
   primarySoft: "#064E3B",
   primaryMuted: "#022C22",

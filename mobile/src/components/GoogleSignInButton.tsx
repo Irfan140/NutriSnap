@@ -43,6 +43,8 @@ export default function GoogleSignInButton({
       disabled={loading}
       activeOpacity={0.85}
       accessibilityRole="button"
+      hitSlop={4}
+      accessibilityHint="Opens the Google account chooser"
       accessibilityLabel="Sign in with Google"
       accessibilityState={{ disabled: loading, busy: loading }}
       style={[
@@ -60,7 +62,7 @@ export default function GoogleSignInButton({
       ) : (
         <GoogleIcon />
       )}
-      <BodySemibold style={styles.label}>Sign in with Google</BodySemibold>
+      <BodySemibold color="textPrimary" style={styles.label}>{loading ? "Signing in…" : "Sign in with Google"}</BodySemibold>
     </TouchableOpacity>
   );
 }

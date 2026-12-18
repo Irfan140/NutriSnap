@@ -1,7 +1,7 @@
 # NutriSnap
 
 <p align="center">
-  <img src="./assets/banner.png" alt="NutriSnap mobile app"/>
+  <img src="./.github/assets/banner.png" alt="NutriSnap mobile app"/>
 </p>
 
 NutriSnap estimates nutrition from a meal photo. Sign in with Google, take a picture or choose one from your gallery, and review estimated calories, macros, fiber, vitamins, and minerals. Each report includes a health score from 0 to 100, meal advice, and suggested alternatives.

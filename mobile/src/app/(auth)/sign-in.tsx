@@ -36,6 +36,20 @@ function googleFailureMessage(err: unknown): string {
     if (err.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
       return "Google Play Services is not available. Update it and try again.";
     }
+    if (err.code === statusCodes.NULL_PRESENTER) {
+      return "Google couldn’t open the account picker. Reopen NutriSnap and try again.";
+    }
+    // Only surface numeric SDK status codes. Native error messages may contain account details.
+    if (Platform.OS === "android" && /^-?\d{1,6}$/.test(err.code)) {
+      switch (err.code) {
+        case "10":
+          return "Google sign-in is misconfigured for this version of NutriSnap. Please contact support with code 10.";
+        case "7":
+          return "Google couldn’t connect. Check your internet connection and try again (code 7).";
+        default:
+          return `Google sign-in failed (code ${err.code}). Try again or share this code with support.`;
+      }
+    }
   }
   return "Could not sign in with Google. Please try again.";
 }

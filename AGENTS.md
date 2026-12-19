@@ -301,7 +301,6 @@ No test script exists in this repo (verified `mobile/package.json`, `server/pack
 
 - **Mobile (`mobile/src/config/env.ts`)**
   - `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` — optional in the Zod schema, but Google sign-in shows a user-facing "Setup required" alert without it (native ID-token audience; verified server-side against `GOOGLE_CLIENT_ID`).
-  - `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` — optional; Android resolves the OAuth client itself (package + SHA-1 registered in Google Cloud).
   - `EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME` — **build-time only** (not read by `env.ts`): when set, `app.config.ts` applies the `@react-native-google-signin/google-signin` config plugin with it.
   - `EXPO_PUBLIC_SERVER_URL` — optional, valid URL. Example: `http://192.168.x.x:3000` (LAN IP for device). Validation throws `Invalid environment configuration` on startup if invalid.
 
